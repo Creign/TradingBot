@@ -1,0 +1,40 @@
+# Web framework
+fastapi==0.111.0
+uvicorn[standard]==0.29.0
+
+# Database
+sqlalchemy==2.0.30
+asyncpg==0.29.0
+alembic==1.13.1
+greenlet==3.0.3          # required by SQLAlchemy async engine
+aiosqlite==0.20.0        # in-memory DB for integration tests
+
+# Validation & settings
+pydantic==2.7.1
+pydantic-settings==2.2.1
+python-dotenv==1.0.1
+
+# Binance / exchange
+python-binance==1.0.19
+
+# Scheduling
+apscheduler==3.10.4
+
+# Telegram alerts
+python-telegram-bot==21.3
+
+# HTTP client (used by market data service)
+httpx==0.27.0
+
+# Data / maths
+pandas==2.2.2
+numpy==1.26.4
+ta==0.11.0
+
+# Auth helpers
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+
+# Testing
+pytest==8.2.0
+pytest-asyncio==0.23.6
