@@ -1,0 +1,72 @@
+from __future__ import annotations
+"""
+Build the backtest CSV from Binance's public kline files (no login, no keys).
+
+Usage:
+    python scripts/fetch_public_klines.py [FROM YYYY-MM] [TO YYYY-MM]
+
+Each monthly zip is checked against Binance's published SHA-256 before use.
+"""
+import csv
+import hashlib
+import io
+import json
+import os
+import sys
+import urllib.request
+import zipfile
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "backend"))
+
+from app.backtest import data_loader                  # noqa: E402
+from app.backtest.analysis import check_candles       # noqa: E402
+
+BASE = "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/15m"
+
+
+def months(first: str, last: str):
+    year, month = map(int, first.split("-"))
+    while f"{year}-{month:02d}" <= last:
+        yield f"{year}-{month:02d}"
+        year, month = (year + 1, 1) if month == 12 else (year, month + 1)
+
+
+def get(url: str) -> bytes:
+    with urllib.request.urlopen(url, timeout=60) as r:
+        return r.read()
+
+
+def to_ms(t: str) -> int:
+    """Files from 2025 on use microseconds; earlier ones use milliseconds."""
+    n = int(t)
+    return n // 1000 if n > 10**14 else n
+
+
+def parse(text: str):
+    for row in csv.reader(io.StringIO(text)):
+        if row and row[0].isdigit():   # some files carry a header row
+            yield {
+                "open_time": to_ms(row[0]), "open": float(row[1]), "high": float(row[2]),
+                "low": float(row[3]), "close": float(row[4]), "volume": float(row[5]),
+                "close_time": to_ms(row[6]),
+            }
+
+
+def main() -> None:
+    first = sys.argv[1] if len(sys.argv) > 1 else "2020-01"
+    last = sys.argv[2] if len(sys.argv) > 2 else "2026-11"
+    candles = []
+    for m in months(first, last):
+        name = f"BTCUSDT-15m-{m}"
+        blob = get(f"{BASE}/{name}.zip")
+        expected = get(f"{BASE}/{name}.zip.CHECKSUM").decode().split()[0]
+        if hashlib.sha256(blob).hexdigest() != expected:
+            raise SystemExit(f"{name}: checksum mismatch")
+        candles.extend(parse(zipfile.ZipFile(io.BytesIO(blob)).read(f"{name}.csv").decode()))
+        print(f"{m}: {len(candles)} candles so far", flush=True)
+    print(json.dumps(check_candles(candles), indent=1))
+    print("Saved", data_loader.write_to_csv("BTCUSDT", "15m", candles))
+
+
+if __name__ == "__main__":
+    main()

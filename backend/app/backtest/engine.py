@@ -12,8 +12,8 @@ handles fetching).  This keeps the engine deterministic and unit-testable.
 
 Simplifications vs live trading (documented so results aren't over-trusted)
 --------------------------------------------------------------------------
-- Fills happen at the close price of the signal candle (no slippage model
-  unless a fee/slippage rate is supplied).
+- By default fills happen at the close price of the signal candle with no
+  slippage.  Pass fill="next_open" and slippage_pct for more realistic fills.
 - One position at a time (matches the live bot).
 - Exits are checked at each candle close using the same should_exit_* logic.
 - Risk gates other than position sizing are NOT applied in the backtest by
@@ -78,6 +78,9 @@ def run_backtest(
     fee_pct: float = 0.001,          # 0.1% per side (Binance spot taker default)
     max_position_pct: float = 0.10,
     cash_reserve_pct: float = 0.35,
+    fill: str = "close",             # "close" (signal candle) or "next_open"
+    slippage_pct: float = 0.0,       # adverse price move per side
+    min_expected_move_pct: float = 0.0,  # weak-trade filter: move to middle band
 ) -> BacktestReport:
     """
     Run a full backtest over the candle list.
@@ -89,6 +92,9 @@ def run_backtest(
 
     Fees are deducted on both entry and exit.  Returns a BacktestReport.
     """
+    if fill not in ("close", "next_open"):
+        raise ValueError(f"Unknown fill mode: {fill}")
+
     strategy = BollingerBandStrategy(
         period=bb_period,
         num_std=bb_std_dev,
@@ -102,15 +108,44 @@ def run_backtest(
     trades: List[SimTrade] = []
     realised_pnls: List[float] = []
 
+    def close_position(price: float, ts: str, exit_reason: str) -> None:
+        nonlocal capital, position
+        price *= 1 - slippage_pct
+        gross = price * position["quantity"]
+        exit_fee = gross * fee_pct
+        capital += gross - exit_fee
+        pnl_usdt = (price - position["entry_price"]) * position["quantity"] \
+            - position["entry_fee"] - exit_fee
+        cost_basis = position["entry_price"] * position["quantity"]
+        trades.append(SimTrade(
+            entry_time=position["entry_time"],
+            exit_time=ts,
+            side="BUY",
+            entry_price=position["entry_price"],
+            exit_price=price,
+            quantity=position["quantity"],
+            pnl_usdt=round(pnl_usdt, 8),
+            pnl_pct=round(pnl_usdt / cost_basis, 8) if cost_basis > 0 else 0.0,
+            exit_reason=exit_reason,
+        ))
+        realised_pnls.append(pnl_usdt)
+        position = None
+
     for i in range(len(candles)):
-        # The strategy only ever sees candles up to and including index i.
-        window = candles[: i + 1]
+        # The strategy only ever sees candles up to and including index i, and
+        # only needs the last min_candles of them.
+        window = candles[max(0, i + 1 - min_candles): i + 1]
         if len(window) < min_candles:
             continue
 
         candle = candles[i]
         price = candle["close"]
-        ts = _iso(candle["close_time"])
+        if fill == "close":
+            fill_price, ts = price, _iso(candle["close_time"])
+        elif i + 1 < len(candles):
+            fill_price, ts = candles[i + 1]["open"], _iso(candles[i + 1]["open_time"])
+        else:
+            break   # No next candle to fill on; end-of-data close handles the rest.
 
         # ── Manage an open position ───────────────────────────────────────────
         if position is not None:
@@ -122,29 +157,7 @@ def run_backtest(
                 middle_band=middle,
             )
             if should_exit:
-                # Sell: proceeds minus exit fee.
-                gross = price * position["quantity"]
-                exit_fee = gross * fee_pct
-                capital += gross - exit_fee
-
-                pnl_usdt = (price - position["entry_price"]) * position["quantity"] \
-                    - position["entry_fee"] - exit_fee
-                cost_basis = position["entry_price"] * position["quantity"]
-                pnl_pct = pnl_usdt / cost_basis if cost_basis > 0 else 0.0
-
-                trades.append(SimTrade(
-                    entry_time=position["entry_time"],
-                    exit_time=ts,
-                    side="BUY",
-                    entry_price=position["entry_price"],
-                    exit_price=price,
-                    quantity=position["quantity"],
-                    pnl_usdt=round(pnl_usdt, 8),
-                    pnl_pct=round(pnl_pct, 8),
-                    exit_reason=_reason_code(reason),
-                ))
-                realised_pnls.append(pnl_usdt)
-                position = None
+                close_position(fill_price, ts, _reason_code(reason))
             continue   # One action per candle — don't also enter this bar.
 
         # ── Look for an entry ─────────────────────────────────────────────────
@@ -154,12 +167,18 @@ def run_backtest(
             # the live spot bot, which cannot short).
             continue
 
+        middle = sma([c["close"] for c in window], bb_period)
+        if min_expected_move_pct > 0 and middle / price - 1 < min_expected_move_pct:
+            continue   # Expected move too small to be worth the costs.
+
+        fill_price *= 1 + slippage_pct
+
         # Size the position against current capital.
         # total_capital ≈ free cash here (no open position when entering).
         sizing = calculate_position_size(
             total_capital_usdt=capital,
             free_usdt=capital,
-            price=price,
+            price=fill_price,
             max_position_pct=max_position_pct,
             cash_reserve_pct=cash_reserve_pct,
         )
@@ -170,7 +189,7 @@ def run_backtest(
         capital -= sizing.notional_usdt + entry_fee   # cash spent + fee
         position = {
             "entry_time": ts,
-            "entry_price": price,
+            "entry_price": fill_price,
             "quantity": sizing.quantity,
             "entry_fee": entry_fee,
         }
@@ -178,26 +197,7 @@ def run_backtest(
     # ── Close any still-open position at the final candle's price ─────────────
     if position is not None and candles:
         last = candles[-1]
-        price = last["close"]
-        gross = price * position["quantity"]
-        exit_fee = gross * fee_pct
-        capital += gross - exit_fee
-        pnl_usdt = (price - position["entry_price"]) * position["quantity"] \
-            - position["entry_fee"] - exit_fee
-        cost_basis = position["entry_price"] * position["quantity"]
-        trades.append(SimTrade(
-            entry_time=position["entry_time"],
-            exit_time=_iso(last["close_time"]),
-            side="BUY",
-            entry_price=position["entry_price"],
-            exit_price=price,
-            quantity=position["quantity"],
-            pnl_usdt=round(pnl_usdt, 8),
-            pnl_pct=round(pnl_usdt / cost_basis, 8) if cost_basis > 0 else 0.0,
-            exit_reason="end_of_data",
-        ))
-        realised_pnls.append(pnl_usdt)
-        position = None
+        close_position(last["close"], _iso(last["close_time"]), "end_of_data")
 
     summary = metrics.summarize(realised_pnls, starting_balance=initial_capital)
 
