@@ -1,0 +1,12 @@
+{
+ "status": "not enough evidence",
+ "data_through": "2026-12-27",
+ "forward_days": 0,
+ "completed_trades": 0,
+ "position": "USDT",
+ "entry": null,
+ "last_signal": null,
+ "results": null,
+ "verdict": null,
+ "trades": []
+}
