@@ -286,6 +286,7 @@ The machine runs **Python 3.9**. All code must use `Optional[X]` from `typing` i
 - **TR2 result (2026-12-28): drop all three ideas** (high volatility only, time limit, slower timeframe) on ETHUSDT; see `docs/tr2/REPORT.md`. Run with `scripts/tr2_backtest.py`. ETH 2024-01 to 2026-11 is used up too.
 - `backtest/trend.py` — pure helpers for the daily trend rule: hold flags, all-in/all-out simulation, monthly buys, shifted-calendar luck check. `fetch_public_klines.py` takes `1d` as a fourth argument.
 - **TR4 result (2026-12-28): fail.** Holding BTC only above its 200-day average did not cut the drawdown enough (64.2% against 76.6%); see `docs/tr4/REPORT.md`. Run with `scripts/tr4_backtest.py`. Daily BTC from 2017-08 to 2026-11 is used up.
+- **TR5 (started 2026-12-28): forward test of the 100-day rule, pretend money, no orders.** Only days from 2027-01-01 count; `docs/tr5/PLAN.md` must not change after that. Catch up any time with `/usr/bin/python3 -I -B scripts/tr5_forward.py`, which refreshes `docs/tr5/STATUS.md` and `results.json`. Rules and constants are in `backtest/forward.py`. It keeps its own candle file, `BTCUSDT_1d_tr5.csv`.
 
 ---
 

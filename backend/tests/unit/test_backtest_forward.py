@@ -115,6 +115,11 @@ def test_matches_holding_from_the_same_start():
     assert shown["end_value"] == round(10_000 * hold[-1], 2)
 
 
+def test_status_says_when_there_is_no_signal_yet():
+    text = forward.status_text(forward.evaluate(walk(WARMUP - 1)))
+    assert "**Last signal:** none yet" in text
+
+
 # ── Verdict ──────────────────────────────────────────────────────────────────
 
 def test_no_verdict_until_both_minimums_are_met():

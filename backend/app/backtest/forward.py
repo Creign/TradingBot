@@ -114,6 +114,8 @@ def status_text(r: Dict[str, Any]) -> str:
     if signal:
         lines.append(f"- **Last signal:** {signal['next_open']} from the next open ({signal['date']} close "
                      f"{signal['close']:,.2f}, 100-day average {signal['average']:,.2f})")
+    else:
+        lines.append(f"- **Last signal:** none yet, the average needs {RULE_DAYS} closes")
     lines.append("")
     if r["results"]:
         lines += ["| After costs | Return | Max drawdown | Return, holding BTC | Max drawdown, holding BTC |",
