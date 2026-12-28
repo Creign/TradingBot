@@ -279,6 +279,11 @@ The machine runs **Python 3.9**. All code must use `Optional[X]` from `typing` i
 - Verified end-to-end: 30 days BTCUSDT 15m testnet = 1198 candles, 21 trades, 71.4% win rate (testnet prices are not realistic — pipeline proof only).
 - Tests: 6 in `tests/unit/test_backtest_engine.py`. Total: 123.
 
+- `run_backtest(fill="next_open", slippage_pct=..., min_expected_move_pct=...)` gives realistic fills and a weak-trade filter; defaults keep the original behaviour.
+- `backtest/analysis.py` — pure helpers: candle checks, trend/range label, volatility, mark-to-market equity, buy and hold.
+- `scripts/fetch_public_klines.py` builds the CSV from Binance's public files (no keys). `scripts/tr1_backtest.py` runs the TR1 study.
+- **TR1 result (2026-12-28): stop.** The strategy loses after costs on 2024-2026 data in every variant tested; see `docs/tr1/REPORT.md`. The 2024-01 to 2026-11 data is no longer unseen.
+
 ---
 
 ## Performance metrics notes
