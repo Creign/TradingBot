@@ -1,0 +1,619 @@
+{
+ "period": "2020-01-01 to 2023-12-31",
+ "chosen": {
+  "current": {
+   "settings": {
+    "bb_period": 20,
+    "bb_std_dev": 2.0,
+    "stop_loss_pct": 0.015
+   },
+   "multiple": 0
+  },
+  "current + filter": {
+   "settings": {
+    "bb_period": 20,
+    "bb_std_dev": 2.0,
+    "stop_loss_pct": 0.015
+   },
+   "multiple": 3
+  },
+  "tuned": {
+   "settings": {
+    "bb_period": 40,
+    "bb_std_dev": 3.0,
+    "stop_loss_pct": 0.03
+   },
+   "multiple": 0
+  },
+  "tuned + filter": {
+   "settings": {
+    "bb_period": 40,
+    "bb_std_dev": 3.0,
+    "stop_loss_pct": 0.03
+   },
+   "multiple": 3
+  }
+ },
+ "variants": {
+  "current": {
+   "settings": {
+    "bb_period": 20,
+    "bb_std_dev": 2.0,
+    "stop_loss_pct": 0.015
+   },
+   "filter_multiple": 0,
+   "close slip 0.00%": {
+    "trades": 2856,
+    "return_pct": -35.692,
+    "max_drawdown_pct": 35.757,
+    "win_rate_pct": 55.5,
+    "avg_net_per_trade_pct": -0.1536,
+    "t_stat": -5.97,
+    "pnl_by_year_usdt": {
+     "2020": -1253.38,
+     "2021": -597.9,
+     "2022": -958.12,
+     "2023": -759.81
+    }
+   },
+   "next_open slip 0.00%": {
+    "trades": 2854,
+    "return_pct": -35.539,
+    "max_drawdown_pct": 35.604,
+    "win_rate_pct": 55.4,
+    "avg_net_per_trade_pct": -0.1529,
+    "t_stat": -5.96,
+    "pnl_by_year_usdt": {
+     "2020": -1229.42,
+     "2021": -595.7,
+     "2022": -958.43,
+     "2023": -770.34
+    }
+   },
+   "next_open slip 0.02%": {
+    "trades": 2861,
+    "return_pct": -42.212,
+    "max_drawdown_pct": 42.262,
+    "win_rate_pct": 52.5,
+    "avg_net_per_trade_pct": -0.1907,
+    "t_stat": -7.45,
+    "pnl_by_year_usdt": {
+     "2020": -1488.79,
+     "2021": -838.11,
+     "2022": -1073.97,
+     "2023": -820.33
+    },
+    "by_regime": {
+     "range": {
+      "trades": 1640,
+      "losers": 796,
+      "loss_rate_pct": 48.5,
+      "avg_net_per_trade_pct": -0.1844,
+      "pnl_usdt": -2245.29
+     },
+     "trend_down": {
+      "trades": 590,
+      "losers": 294,
+      "loss_rate_pct": 49.8,
+      "avg_net_per_trade_pct": -0.2889,
+      "pnl_usdt": -1408.04
+     },
+     "trend_up": {
+      "trades": 609,
+      "losers": 257,
+      "loss_rate_pct": 42.2,
+      "avg_net_per_trade_pct": -0.1104,
+      "pnl_usdt": -512.63
+     },
+     "unknown": {
+      "trades": 22,
+      "losers": 11,
+      "loss_rate_pct": 50.0,
+      "avg_net_per_trade_pct": -0.2514,
+      "pnl_usdt": -55.25
+     }
+    }
+   },
+   "next_open slip 0.05%": {
+    "trades": 2872,
+    "return_pct": -52.045,
+    "max_drawdown_pct": 52.075,
+    "win_rate_pct": 48.4,
+    "avg_net_per_trade_pct": -0.2549,
+    "t_stat": -10.0,
+    "pnl_by_year_usdt": {
+     "2020": -1816.86,
+     "2021": -1180.59,
+     "2022": -1294.12,
+     "2023": -912.94
+    }
+   },
+   "no costs, no filter": {
+    "trades": 2854,
+    "return_pct": 14.094,
+    "max_drawdown_pct": 7.082,
+    "win_rate_pct": 67.5,
+    "avg_net_per_trade_pct": 0.0471,
+    "t_stat": 1.83,
+    "pnl_by_year_usdt": {
+     "2020": 12.32,
+     "2021": 955.52,
+     "2022": 272.38,
+     "2023": 169.17
+    }
+   }
+  },
+  "current + filter": {
+   "settings": {
+    "bb_period": 20,
+    "bb_std_dev": 2.0,
+    "stop_loss_pct": 0.015
+   },
+   "filter_multiple": 3,
+   "close slip 0.00%": {
+    "trades": 2134,
+    "return_pct": -23.366,
+    "max_drawdown_pct": 23.514,
+    "win_rate_pct": 58.2,
+    "avg_net_per_trade_pct": -0.1235,
+    "t_stat": -3.74,
+    "pnl_by_year_usdt": {
+     "2020": -787.4,
+     "2021": -532.06,
+     "2022": -757.54,
+     "2023": -259.64
+    }
+   },
+   "next_open slip 0.00%": {
+    "trades": 2132,
+    "return_pct": -23.174,
+    "max_drawdown_pct": 23.33,
+    "win_rate_pct": 58.2,
+    "avg_net_per_trade_pct": -0.1225,
+    "t_stat": -3.72,
+    "pnl_by_year_usdt": {
+     "2020": -764.54,
+     "2021": -529.26,
+     "2022": -754.02,
+     "2023": -269.62
+    }
+   },
+   "next_open slip 0.02%": {
+    "trades": 1925,
+    "return_pct": -24.239,
+    "max_drawdown_pct": 24.376,
+    "win_rate_pct": 57.7,
+    "avg_net_per_trade_pct": -0.143,
+    "t_stat": -3.98,
+    "pnl_by_year_usdt": {
+     "2020": -799.52,
+     "2021": -696.78,
+     "2022": -750.99,
+     "2023": -176.66
+    },
+    "by_regime": {
+     "range": {
+      "trades": 1040,
+      "losers": 444,
+      "loss_rate_pct": 42.7,
+      "avg_net_per_trade_pct": -0.1342,
+      "pnl_usdt": -1164.27
+     },
+     "trend_down": {
+      "trades": 473,
+      "losers": 209,
+      "loss_rate_pct": 44.2,
+      "avg_net_per_trade_pct": -0.2465,
+      "pnl_usdt": -1078.33
+     },
+     "trend_up": {
+      "trades": 399,
+      "losers": 156,
+      "loss_rate_pct": 39.1,
+      "avg_net_per_trade_pct": -0.0404,
+      "pnl_usdt": -152.32
+     },
+     "unknown": {
+      "trades": 13,
+      "losers": 6,
+      "loss_rate_pct": 46.2,
+      "avg_net_per_trade_pct": -0.2232,
+      "pnl_usdt": -29.03
+     }
+    }
+   },
+   "next_open slip 0.05%": {
+    "trades": 1640,
+    "return_pct": -29.606,
+    "max_drawdown_pct": 29.685,
+    "win_rate_pct": 55.7,
+    "avg_net_per_trade_pct": -0.2127,
+    "t_stat": -5.19,
+    "pnl_by_year_usdt": {
+     "2020": -957.64,
+     "2021": -921.76,
+     "2022": -856.1,
+     "2023": -225.14
+    }
+   },
+   "no costs, no filter": {
+    "trades": 2854,
+    "return_pct": 14.094,
+    "max_drawdown_pct": 7.082,
+    "win_rate_pct": 67.5,
+    "avg_net_per_trade_pct": 0.0471,
+    "t_stat": 1.83,
+    "pnl_by_year_usdt": {
+     "2020": 12.32,
+     "2021": 955.52,
+     "2022": 272.38,
+     "2023": 169.17
+    }
+   }
+  },
+  "tuned": {
+   "settings": {
+    "bb_period": 40,
+    "bb_std_dev": 3.0,
+    "stop_loss_pct": 0.03
+   },
+   "filter_multiple": 0,
+   "close slip 0.00%": {
+    "trades": 811,
+    "return_pct": -8.003,
+    "max_drawdown_pct": 10.996,
+    "win_rate_pct": 61.2,
+    "avg_net_per_trade_pct": -0.1007,
+    "t_stat": -1.37,
+    "pnl_by_year_usdt": {
+     "2020": -194.04,
+     "2021": 199.71,
+     "2022": -622.17,
+     "2023": -183.82
+    }
+   },
+   "next_open slip 0.00%": {
+    "trades": 811,
+    "return_pct": -8.045,
+    "max_drawdown_pct": 10.996,
+    "win_rate_pct": 61.2,
+    "avg_net_per_trade_pct": -0.1012,
+    "t_stat": -1.38,
+    "pnl_by_year_usdt": {
+     "2020": -193.78,
+     "2021": 195.78,
+     "2022": -622.84,
+     "2023": -183.7
+    }
+   },
+   "next_open slip 0.02%": {
+    "trades": 811,
+    "return_pct": -11.104,
+    "max_drawdown_pct": 12.989,
+    "win_rate_pct": 59.2,
+    "avg_net_per_trade_pct": -0.1429,
+    "t_stat": -1.94,
+    "pnl_by_year_usdt": {
+     "2020": -271.13,
+     "2021": 126.44,
+     "2022": -717.29,
+     "2023": -248.37
+    },
+    "by_regime": {
+     "range": {
+      "trades": 461,
+      "losers": 194,
+      "loss_rate_pct": 42.1,
+      "avg_net_per_trade_pct": -0.1659,
+      "pnl_usdt": -721.76
+     },
+     "trend_down": {
+      "trades": 180,
+      "losers": 79,
+      "loss_rate_pct": 43.9,
+      "avg_net_per_trade_pct": -0.3342,
+      "pnl_usdt": -589.62
+     },
+     "trend_up": {
+      "trades": 164,
+      "losers": 55,
+      "loss_rate_pct": 33.5,
+      "avg_net_per_trade_pct": 0.1457,
+      "pnl_usdt": 232.94
+     },
+     "unknown": {
+      "trades": 6,
+      "losers": 3,
+      "loss_rate_pct": 50.0,
+      "avg_net_per_trade_pct": -0.5314,
+      "pnl_usdt": -31.91
+     }
+    }
+   },
+   "next_open slip 0.05%": {
+    "trades": 811,
+    "return_pct": -15.677,
+    "max_drawdown_pct": 16.084,
+    "win_rate_pct": 56.2,
+    "avg_net_per_trade_pct": -0.208,
+    "t_stat": -2.84,
+    "pnl_by_year_usdt": {
+     "2020": -385.96,
+     "2021": 18.65,
+     "2022": -864.57,
+     "2023": -335.78
+    }
+   },
+   "no costs, no filter": {
+    "trades": 811,
+    "return_pct": 8.156,
+    "max_drawdown_pct": 4.386,
+    "win_rate_pct": 67.0,
+    "avg_net_per_trade_pct": 0.0989,
+    "t_stat": 1.34,
+    "pnl_by_year_usdt": {
+     "2020": 202.54,
+     "2021": 609.43,
+     "2022": -202.49,
+     "2023": 206.1
+    }
+   }
+  },
+  "tuned + filter": {
+   "settings": {
+    "bb_period": 40,
+    "bb_std_dev": 3.0,
+    "stop_loss_pct": 0.03
+   },
+   "filter_multiple": 3,
+   "close slip 0.00%": {
+    "trades": 751,
+    "return_pct": -7.141,
+    "max_drawdown_pct": 10.381,
+    "win_rate_pct": 60.9,
+    "avg_net_per_trade_pct": -0.0963,
+    "t_stat": -1.21,
+    "pnl_by_year_usdt": {
+     "2020": -177.77,
+     "2021": 200.04,
+     "2022": -591.58,
+     "2023": -144.8
+    }
+   },
+   "next_open slip 0.00%": {
+    "trades": 751,
+    "return_pct": -7.186,
+    "max_drawdown_pct": 10.383,
+    "win_rate_pct": 60.9,
+    "avg_net_per_trade_pct": -0.097,
+    "t_stat": -1.23,
+    "pnl_by_year_usdt": {
+     "2020": -177.57,
+     "2021": 196.1,
+     "2022": -592.56,
+     "2023": -144.59
+    }
+   },
+   "next_open slip 0.02%": {
+    "trades": 716,
+    "return_pct": -8.468,
+    "max_drawdown_pct": 10.765,
+    "win_rate_pct": 59.8,
+    "avg_net_per_trade_pct": -0.1212,
+    "t_stat": -1.48,
+    "pnl_by_year_usdt": {
+     "2020": -229.92,
+     "2021": 129.89,
+     "2022": -676.72,
+     "2023": -70.09
+    },
+    "by_regime": {
+     "range": {
+      "trades": 396,
+      "losers": 167,
+      "loss_rate_pct": 42.2,
+      "avg_net_per_trade_pct": -0.1731,
+      "pnl_usdt": -652.48
+     },
+     "trend_down": {
+      "trades": 166,
+      "losers": 68,
+      "loss_rate_pct": 41.0,
+      "avg_net_per_trade_pct": -0.2394,
+      "pnl_usdt": -404.34
+     },
+     "trend_up": {
+      "trades": 149,
+      "losers": 51,
+      "loss_rate_pct": 34.2,
+      "avg_net_per_trade_pct": 0.161,
+      "pnl_usdt": 234.7
+     },
+     "unknown": {
+      "trades": 5,
+      "losers": 2,
+      "loss_rate_pct": 40.0,
+      "avg_net_per_trade_pct": -0.4932,
+      "pnl_usdt": -24.71
+     }
+    }
+   },
+   "next_open slip 0.05%": {
+    "trades": 648,
+    "return_pct": -11.398,
+    "max_drawdown_pct": 12.431,
+    "win_rate_pct": 57.4,
+    "avg_net_per_trade_pct": -0.1841,
+    "t_stat": -2.05,
+    "pnl_by_year_usdt": {
+     "2020": -320.57,
+     "2021": 33.35,
+     "2022": -762.39,
+     "2023": -90.18
+    }
+   },
+   "no costs, no filter": {
+    "trades": 811,
+    "return_pct": 8.156,
+    "max_drawdown_pct": 4.386,
+    "win_rate_pct": 67.0,
+    "avg_net_per_trade_pct": 0.0989,
+    "t_stat": 1.34,
+    "pnl_by_year_usdt": {
+     "2020": 202.54,
+     "2021": 609.43,
+     "2022": -202.49,
+     "2023": 206.1
+    }
+   }
+  }
+ },
+ "holding_btc": {
+  "return_pct": 486.25,
+  "max_drawdown_pct": 77.23,
+  "do_nothing_return_pct": 0.0
+ },
+ "loss_review": {
+  "losing_trades_logged": 1358,
+  "by_regime": {
+   "range": {
+    "trades": 1640,
+    "losers": 796,
+    "loss_rate_pct": 48.5,
+    "avg_net_per_trade_pct": -0.1844,
+    "pnl_usdt": -2245.29
+   },
+   "trend_down": {
+    "trades": 590,
+    "losers": 294,
+    "loss_rate_pct": 49.8,
+    "avg_net_per_trade_pct": -0.2889,
+    "pnl_usdt": -1408.04
+   },
+   "trend_up": {
+    "trades": 609,
+    "losers": 257,
+    "loss_rate_pct": 42.2,
+    "avg_net_per_trade_pct": -0.1104,
+    "pnl_usdt": -512.63
+   },
+   "unknown": {
+    "trades": 22,
+    "losers": 11,
+    "loss_rate_pct": 50.0,
+    "avg_net_per_trade_pct": -0.2514,
+    "pnl_usdt": -55.25
+   }
+  },
+  "by_volatility": {
+   "1 low": {
+    "trades": 955,
+    "losers": 536,
+    "loss_rate_pct": 56.1,
+    "avg_net_per_trade_pct": -0.2512,
+    "pnl_usdt": -1717.65
+   },
+   "2 middle": {
+    "trades": 951,
+    "losers": 425,
+    "loss_rate_pct": 44.7,
+    "avg_net_per_trade_pct": -0.2112,
+    "pnl_usdt": -1540.83
+   },
+   "3 high": {
+    "trades": 953,
+    "losers": 395,
+    "loss_rate_pct": 41.4,
+    "avg_net_per_trade_pct": -0.1081,
+    "pnl_usdt": -943.58
+   },
+   "unknown": {
+    "trades": 2,
+    "losers": 2,
+    "loss_rate_pct": 100.0,
+    "avg_net_per_trade_pct": -0.9574,
+    "pnl_usdt": -19.15
+   }
+  },
+  "by_exit_reason": {
+   "end_of_data": {
+    "trades": 1,
+    "losers": 1,
+    "loss_rate_pct": 100.0,
+    "avg_net_per_trade_pct": -0.1792,
+    "pnl_usdt": -1.04
+   },
+   "mean_revert": {
+    "trades": 2260,
+    "losers": 757,
+    "loss_rate_pct": 33.5,
+    "avg_net_per_trade_pct": 0.359,
+    "pnl_usdt": 6489.69
+   },
+   "stop_loss": {
+    "trades": 600,
+    "losers": 600,
+    "loss_rate_pct": 100.0,
+    "avg_net_per_trade_pct": -2.2613,
+    "pnl_usdt": -10709.86
+   }
+  },
+  "by_time_utc": {
+   "00-06h": {
+    "trades": 642,
+    "losers": 323,
+    "loss_rate_pct": 50.3,
+    "avg_net_per_trade_pct": -0.1952,
+    "pnl_usdt": -995.04
+   },
+   "06-12h": {
+    "trades": 801,
+    "losers": 396,
+    "loss_rate_pct": 49.4,
+    "avg_net_per_trade_pct": -0.2063,
+    "pnl_usdt": -1319.5
+   },
+   "12-18h": {
+    "trades": 840,
+    "losers": 388,
+    "loss_rate_pct": 46.2,
+    "avg_net_per_trade_pct": -0.2135,
+    "pnl_usdt": -1345.4
+   },
+   "18-24h": {
+    "trades": 578,
+    "losers": 251,
+    "loss_rate_pct": 43.4,
+    "avg_net_per_trade_pct": -0.131,
+    "pnl_usdt": -561.27
+   }
+  },
+  "by_hours_held": {
+   "a <1h": {
+    "trades": 374,
+    "losers": 147,
+    "loss_rate_pct": 39.3,
+    "avg_net_per_trade_pct": -0.3842,
+    "pnl_usdt": -1228.84
+   },
+   "b 1-4h": {
+    "trades": 1858,
+    "losers": 700,
+    "loss_rate_pct": 37.7,
+    "avg_net_per_trade_pct": -0.0339,
+    "pnl_usdt": -452.26
+   },
+   "c 4h+": {
+    "trades": 629,
+    "losers": 511,
+    "loss_rate_pct": 81.2,
+    "avg_net_per_trade_pct": -0.5389,
+    "pnl_usdt": -2540.1
+   }
+  }
+ },
+ "volatility_cuts_pct": [
+  0.22440000000000002,
+  0.3431333333333333
+ ]
+}
