@@ -5,7 +5,7 @@ Build the backtest CSV from Binance's public kline files (no login, no keys).
 Usage:
     python scripts/fetch_public_klines.py [FROM YYYY-MM] [TO YYYY-MM] [SYMBOL] [15m|1d]
 
-Each monthly zip is checked against Binance's published SHA-256 before use.
+Each zip is checked against Binance's published SHA-256 before use.
 """
 import csv
 import hashlib
@@ -21,7 +21,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 from app.backtest import data_loader                  # noqa: E402
 from app.backtest.analysis import check_candles       # noqa: E402
 
-BASE = "https://data.binance.vision/data/spot/monthly/klines"
+BASE = "https://data.binance.vision/data/spot"
 STEP_MS = {"15m": 15 * 60_000, "1d": 24 * 60 * 60_000}
 
 
@@ -53,6 +53,17 @@ def parse(text: str):
             }
 
 
+def download(period: str, symbol: str, interval: str, date: str) -> list:
+    """Candles of one checksum-verified file; period is "monthly" or "daily"."""
+    name = f"{symbol}-{interval}-{date}"
+    url = f"{BASE}/{period}/klines/{symbol}/{interval}/{name}.zip"
+    blob = get(url)
+    expected = get(url + ".CHECKSUM").decode().split()[0]
+    if hashlib.sha256(blob).hexdigest() != expected:
+        raise SystemExit(f"{name}: checksum mismatch")
+    return list(parse(zipfile.ZipFile(io.BytesIO(blob)).read(f"{name}.csv").decode()))
+
+
 def main() -> None:
     first = sys.argv[1] if len(sys.argv) > 1 else "2020-01"
     last = sys.argv[2] if len(sys.argv) > 2 else "2026-11"
@@ -61,13 +72,7 @@ def main() -> None:
     step_ms = STEP_MS[interval]
     candles = []
     for m in months(first, last):
-        name = f"{symbol}-{interval}-{m}"
-        url = f"{BASE}/{symbol}/{interval}/{name}.zip"
-        blob = get(url)
-        expected = get(url + ".CHECKSUM").decode().split()[0]
-        if hashlib.sha256(blob).hexdigest() != expected:
-            raise SystemExit(f"{name}: checksum mismatch")
-        candles.extend(parse(zipfile.ZipFile(io.BytesIO(blob)).read(f"{name}.csv").decode()))
+        candles.extend(download("monthly", symbol, interval, m))
         print(f"{m}: {len(candles)} candles so far", flush=True)
     print(json.dumps(check_candles(candles, step_ms), indent=1))
     print("Saved", data_loader.write_to_csv(symbol, interval, candles))

@@ -30,7 +30,8 @@ def check_candles(candles: List[Dict[str, Any]], step_ms: int = CANDLE_MS) -> Di
                          "missing": step // step_ms - 1})
     bad = sum(
         1 for c in candles
-        if not 0 < c["low"] <= min(c["open"], c["close"])
+        if not all(math.isfinite(c[k]) for k in ("open", "high", "low", "close", "volume"))
+        or not 0 < c["low"] <= min(c["open"], c["close"])
         <= max(c["open"], c["close"]) <= c["high"]
     )
     return {
