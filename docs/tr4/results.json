@@ -1,0 +1,613 @@
+{
+ "verdict": "fail",
+ "pass_mark_met": false,
+ "evidence_checks": {
+  "pass mark also met in full window and at 0.05% slippage": false,
+  "at least 30 trades": true,
+  "smaller drawdown than holding in all three periods": true,
+  "timing beats luck": false
+ },
+ "shifted_calendars_as_good_pct": 11.12,
+ "windows": {
+  "decision window": {
+   "slip 0.02%": {
+    "from": "2018-03-05",
+    "to": "2026-11-30",
+    "days": 3193,
+    "200-day average": {
+     "trades": 33,
+     "end_value": 65914.44,
+     "return_pct": 559.14,
+     "max_drawdown_pct": 64.17,
+     "time_in_market_pct": 52.6,
+     "winning_trades": 8,
+     "best_trade_pct": 316.7
+    },
+    "100-day average": {
+     "trades": 56,
+     "end_value": 198873.41,
+     "return_pct": 1888.73,
+     "max_drawdown_pct": 38.59,
+     "time_in_market_pct": 52.7,
+     "winning_trades": 12,
+     "best_trade_pct": 358.9
+    },
+    "50-day average": {
+     "trades": 88,
+     "end_value": 237366.49,
+     "return_pct": 2273.66,
+     "max_drawdown_pct": 58.17,
+     "time_in_market_pct": 52.0,
+     "winning_trades": 20,
+     "best_trade_pct": 412.7
+    },
+    "holding BTC": {
+     "trades": null,
+     "end_value": 51645.51,
+     "return_pct": 416.46,
+     "max_drawdown_pct": 76.63,
+     "time_in_market_pct": null,
+     "winning_trades": null,
+     "best_trade_pct": null
+    },
+    "monthly fixed buys": {
+     "trades": null,
+     "end_value": 36129.45,
+     "return_pct": 261.29,
+     "max_drawdown_pct": 66.42,
+     "time_in_market_pct": null,
+     "winning_trades": null,
+     "best_trade_pct": null
+    },
+    "doing nothing": {
+     "trades": null,
+     "end_value": 10000.0,
+     "return_pct": 0.0,
+     "max_drawdown_pct": 0.0,
+     "time_in_market_pct": null,
+     "winning_trades": null,
+     "best_trade_pct": null
+    }
+   },
+   "slip 0.05%": {
+    "from": "2018-03-05",
+    "to": "2026-11-30",
+    "days": 3193,
+    "200-day average": {
+     "trades": 33,
+     "end_value": 64622.17,
+     "return_pct": 546.22,
+     "max_drawdown_pct": 64.37,
+     "time_in_market_pct": 52.6,
+     "winning_trades": 8,
+     "best_trade_pct": 316.5
+    },
+    "100-day average": {
+     "trades": 56,
+     "end_value": 192302.28,
+     "return_pct": 1823.02,
+     "max_drawdown_pct": 38.79,
+     "time_in_market_pct": 52.7,
+     "winning_trades": 12,
+     "best_trade_pct": 358.6
+    },
+    "50-day average": {
+     "trades": 88,
+     "end_value": 225158.67,
+     "return_pct": 2151.59,
+     "max_drawdown_pct": 58.47,
+     "time_in_market_pct": 52.0,
+     "winning_trades": 20,
+     "best_trade_pct": 412.4
+    },
+    "holding BTC": {
+     "trades": null,
+     "end_value": 51614.53,
+     "return_pct": 416.15,
+     "max_drawdown_pct": 76.63,
+     "time_in_market_pct": null,
+     "winning_trades": null,
+     "best_trade_pct": null
+    },
+    "monthly fixed buys": {
+     "trades": null,
+     "end_value": 36107.78,
+     "return_pct": 261.08,
+     "max_drawdown_pct": 66.42,
+     "time_in_market_pct": null,
+     "winning_trades": null,
+     "best_trade_pct": null
+    },
+    "doing nothing": {
+     "trades": null,
+     "end_value": 10000.0,
+     "return_pct": 0.0,
+     "max_drawdown_pct": 0.0,
+     "time_in_market_pct": null,
+     "winning_trades": null,
+     "best_trade_pct": null
+    }
+   }
+  },
+  "full window": {
+   "slip 0.02%": {
+    "from": "2017-08-17",
+    "to": "2026-11-30",
+    "days": 3393,
+    "200-day average": {
+     "trades": 33,
+     "end_value": 65914.44,
+     "return_pct": 559.14,
+     "max_drawdown_pct": 64.17,
+     "time_in_market_pct": 49.5,
+     "winning_trades": 8,
+     "best_trade_pct": 316.7
+    },
+    "100-day average": {
+     "trades": 59,
+     "end_value": 249488.2,
+     "return_pct": 2394.88,
+     "max_drawdown_pct": 64.24,
+     "time_in_market_pct": 51.4,
+     "winning_trades": 13,
+     "best_trade_pct": 358.9
+    },
+    "50-day average": {
+     "trades": 89,
+     "end_value": 765155.11,
+     "return_pct": 7551.55,
+     "max_drawdown_pct": 63.97,
+     "time_in_market_pct": 51.9,
+     "winning_trades": 21,
+     "best_trade_pct": 412.7
+    },
+    "holding BTC": {
+     "trades": null,
+     "end_value": 139551.99,
+     "return_pct": 1295.52,
+     "max_drawdown_pct": 83.19,
+     "time_in_market_pct": null,
+     "winning_trades": null,
+     "best_trade_pct": null
+    },
+    "monthly fixed buys": {
+     "trades": null,
+     "end_value": 39780.1,
+     "return_pct": 297.8,
+     "max_drawdown_pct": 68.05,
+     "time_in_market_pct": null,
+     "winning_trades": null,
+     "best_trade_pct": null
+    },
+    "doing nothing": {
+     "trades": null,
+     "end_value": 10000.0,
+     "return_pct": 0.0,
+     "max_drawdown_pct": 0.0,
+     "time_in_market_pct": null,
+     "winning_trades": null,
+     "best_trade_pct": null
+    }
+   },
+   "slip 0.05%": {
+    "from": "2017-08-17",
+    "to": "2026-11-30",
+    "days": 3393,
+    "200-day average": {
+     "trades": 33,
+     "end_value": 64622.17,
+     "return_pct": 546.22,
+     "max_drawdown_pct": 64.37,
+     "time_in_market_pct": 49.5,
+     "winning_trades": 8,
+     "best_trade_pct": 316.5
+    },
+    "100-day average": {
+     "trades": 59,
+     "end_value": 240810.82,
+     "return_pct": 2308.11,
+     "max_drawdown_pct": 64.45,
+     "time_in_market_pct": 51.4,
+     "winning_trades": 13,
+     "best_trade_pct": 358.6
+    },
+    "50-day average": {
+     "trades": 89,
+     "end_value": 725367.6,
+     "return_pct": 7153.68,
+     "max_drawdown_pct": 64.3,
+     "time_in_market_pct": 51.9,
+     "winning_trades": 21,
+     "best_trade_pct": 412.4
+    },
+    "holding BTC": {
+     "trades": null,
+     "end_value": 139468.28,
+     "return_pct": 1294.68,
+     "max_drawdown_pct": 83.19,
+     "time_in_market_pct": null,
+     "winning_trades": null,
+     "best_trade_pct": null
+    },
+    "monthly fixed buys": {
+     "trades": null,
+     "end_value": 39756.24,
+     "return_pct": 297.56,
+     "max_drawdown_pct": 68.05,
+     "time_in_market_pct": null,
+     "winning_trades": null,
+     "best_trade_pct": null
+    },
+    "doing nothing": {
+     "trades": null,
+     "end_value": 10000.0,
+     "return_pct": 0.0,
+     "max_drawdown_pct": 0.0,
+     "time_in_market_pct": null,
+     "winning_trades": null,
+     "best_trade_pct": null
+    }
+   }
+  },
+  "2017-08 to 2019-12": {
+   "slip 0.02%": {
+    "from": "2017-08-17",
+    "to": "2019-12-31",
+    "days": 867,
+    "200-day average": {
+     "trades": 4,
+     "end_value": 10218.97,
+     "return_pct": 2.19,
+     "max_drawdown_pct": 41.67,
+     "time_in_market_pct": 23.0,
+     "winning_trades": 1,
+     "best_trade_pct": 65.6
+    },
+    "100-day average": {
+     "trades": 13,
+     "end_value": 21150.68,
+     "return_pct": 111.51,
+     "max_drawdown_pct": 64.24,
+     "time_in_market_pct": 34.0,
+     "winning_trades": 2,
+     "best_trade_pct": 153.3
+    },
+    "50-day average": {
+     "trades": 23,
+     "end_value": 32800.64,
+     "return_pct": 228.01,
+     "max_drawdown_pct": 63.97,
+     "time_in_market_pct": 44.1,
+     "winning_trades": 3,
+     "best_trade_pct": 205.8
+    },
+    "holding BTC": {
+     "trades": null,
+     "end_value": 16843.85,
+     "return_pct": 68.44,
+     "max_drawdown_pct": 83.19,
+     "time_in_market_pct": null,
+     "winning_trades": null,
+     "best_trade_pct": null
+    },
+    "monthly fixed buys": {
+     "trades": null,
+     "end_value": 11385.62,
+     "return_pct": 13.86,
+     "max_drawdown_pct": 51.57,
+     "time_in_market_pct": null,
+     "winning_trades": null,
+     "best_trade_pct": null
+    },
+    "doing nothing": {
+     "trades": null,
+     "end_value": 10000.0,
+     "return_pct": 0.0,
+     "max_drawdown_pct": 0.0,
+     "time_in_market_pct": null,
+     "winning_trades": null,
+     "best_trade_pct": null
+    }
+   },
+   "slip 0.05%": {
+    "from": "2017-08-17",
+    "to": "2019-12-31",
+    "days": 867,
+    "200-day average": {
+     "trades": 4,
+     "end_value": 10194.48,
+     "return_pct": 1.94,
+     "max_drawdown_pct": 41.72,
+     "time_in_market_pct": 23.0,
+     "winning_trades": 1,
+     "best_trade_pct": 65.5
+    },
+    "100-day average": {
+     "trades": 13,
+     "end_value": 20986.35,
+     "return_pct": 109.86,
+     "max_drawdown_pct": 64.45,
+     "time_in_market_pct": 34.0,
+     "winning_trades": 2,
+     "best_trade_pct": 153.2
+    },
+    "50-day average": {
+     "trades": 23,
+     "end_value": 32351.1,
+     "return_pct": 223.51,
+     "max_drawdown_pct": 64.3,
+     "time_in_market_pct": 44.1,
+     "winning_trades": 3,
+     "best_trade_pct": 205.6
+    },
+    "holding BTC": {
+     "trades": null,
+     "end_value": 16833.75,
+     "return_pct": 68.34,
+     "max_drawdown_pct": 83.19,
+     "time_in_market_pct": null,
+     "winning_trades": null,
+     "best_trade_pct": null
+    },
+    "monthly fixed buys": {
+     "trades": null,
+     "end_value": 11378.8,
+     "return_pct": 13.79,
+     "max_drawdown_pct": 51.57,
+     "time_in_market_pct": null,
+     "winning_trades": null,
+     "best_trade_pct": null
+    },
+    "doing nothing": {
+     "trades": null,
+     "end_value": 10000.0,
+     "return_pct": 0.0,
+     "max_drawdown_pct": 0.0,
+     "time_in_market_pct": null,
+     "winning_trades": null,
+     "best_trade_pct": null
+    }
+   }
+  },
+  "2020 to 2023": {
+   "slip 0.02%": {
+    "from": "2020-01-01",
+    "to": "2023-12-31",
+    "days": 1461,
+    "200-day average": {
+     "trades": 15,
+     "end_value": 41786.79,
+     "return_pct": 317.87,
+     "max_drawdown_pct": 64.17,
+     "time_in_market_pct": 57.2,
+     "winning_trades": 3,
+     "best_trade_pct": 316.7
+    },
+    "100-day average": {
+     "trades": 25,
+     "end_value": 68129.03,
+     "return_pct": 581.29,
+     "max_drawdown_pct": 38.59,
+     "time_in_market_pct": 58.3,
+     "winning_trades": 8,
+     "best_trade_pct": 358.9
+    },
+    "50-day average": {
+     "trades": 33,
+     "end_value": 110948.02,
+     "return_pct": 1009.48,
+     "max_drawdown_pct": 58.17,
+     "time_in_market_pct": 54.3,
+     "winning_trades": 10,
+     "best_trade_pct": 412.7
+    },
+    "holding BTC": {
+     "trades": null,
+     "end_value": 58625.12,
+     "return_pct": 486.25,
+     "max_drawdown_pct": 76.63,
+     "time_in_market_pct": null,
+     "winning_trades": null,
+     "best_trade_pct": null
+    },
+    "monthly fixed buys": {
+     "trades": null,
+     "end_value": 21290.2,
+     "return_pct": 112.9,
+     "max_drawdown_pct": 65.82,
+     "time_in_market_pct": null,
+     "winning_trades": null,
+     "best_trade_pct": null
+    },
+    "doing nothing": {
+     "trades": null,
+     "end_value": 10000.0,
+     "return_pct": 0.0,
+     "max_drawdown_pct": 0.0,
+     "time_in_market_pct": null,
+     "winning_trades": null,
+     "best_trade_pct": null
+    }
+   },
+   "slip 0.05%": {
+    "from": "2020-01-01",
+    "to": "2023-12-31",
+    "days": 1461,
+    "200-day average": {
+     "trades": 15,
+     "end_value": 41412.39,
+     "return_pct": 314.12,
+     "max_drawdown_pct": 64.37,
+     "time_in_market_pct": 57.2,
+     "winning_trades": 3,
+     "best_trade_pct": 316.5
+    },
+    "100-day average": {
+     "trades": 25,
+     "end_value": 67114.72,
+     "return_pct": 571.15,
+     "max_drawdown_pct": 38.79,
+     "time_in_market_pct": 58.3,
+     "winning_trades": 8,
+     "best_trade_pct": 358.6
+    },
+    "50-day average": {
+     "trades": 33,
+     "end_value": 108772.86,
+     "return_pct": 987.73,
+     "max_drawdown_pct": 58.47,
+     "time_in_market_pct": 54.3,
+     "winning_trades": 10,
+     "best_trade_pct": 412.4
+    },
+    "holding BTC": {
+     "trades": null,
+     "end_value": 58589.95,
+     "return_pct": 485.9,
+     "max_drawdown_pct": 76.63,
+     "time_in_market_pct": null,
+     "winning_trades": null,
+     "best_trade_pct": null
+    },
+    "monthly fixed buys": {
+     "trades": null,
+     "end_value": 21277.43,
+     "return_pct": 112.77,
+     "max_drawdown_pct": 65.82,
+     "time_in_market_pct": null,
+     "winning_trades": null,
+     "best_trade_pct": null
+    },
+    "doing nothing": {
+     "trades": null,
+     "end_value": 10000.0,
+     "return_pct": 0.0,
+     "max_drawdown_pct": 0.0,
+     "time_in_market_pct": null,
+     "winning_trades": null,
+     "best_trade_pct": null
+    }
+   }
+  },
+  "2024-01 to 2026-11": {
+   "slip 0.02%": {
+    "from": "2024-01-01",
+    "to": "2026-11-30",
+    "days": 1065,
+    "200-day average": {
+     "trades": 15,
+     "end_value": 15398.97,
+     "return_pct": 53.99,
+     "max_drawdown_pct": 31.79,
+     "time_in_market_pct": 60.7,
+     "winning_trades": 5,
+     "best_trade_pct": 34.6
+    },
+    "100-day average": {
+     "trades": 22,
+     "end_value": 17272.32,
+     "return_pct": 72.72,
+     "max_drawdown_pct": 36.35,
+     "time_in_market_pct": 56.2,
+     "winning_trades": 4,
+     "best_trade_pct": 52.8
+    },
+    "50-day average": {
+     "trades": 34,
+     "end_value": 20975.14,
+     "return_pct": 109.75,
+     "max_drawdown_pct": 26.59,
+     "time_in_market_pct": 55.0,
+     "winning_trades": 8,
+     "best_trade_pct": 50.4
+    },
+    "holding BTC": {
+     "trades": null,
+     "end_value": 14064.51,
+     "return_pct": 40.65,
+     "max_drawdown_pct": 52.97,
+     "time_in_market_pct": null,
+     "winning_trades": null,
+     "best_trade_pct": null
+    },
+    "monthly fixed buys": {
+     "trades": null,
+     "end_value": 7972.63,
+     "return_pct": -20.27,
+     "max_drawdown_pct": 44.88,
+     "time_in_market_pct": null,
+     "winning_trades": null,
+     "best_trade_pct": null
+    },
+    "doing nothing": {
+     "trades": null,
+     "end_value": 10000.0,
+     "return_pct": 0.0,
+     "max_drawdown_pct": 0.0,
+     "time_in_market_pct": null,
+     "winning_trades": null,
+     "best_trade_pct": null
+    }
+   },
+   "slip 0.05%": {
+    "from": "2024-01-01",
+    "to": "2026-11-30",
+    "days": 1065,
+    "200-day average": {
+     "trades": 15,
+     "end_value": 15261.0,
+     "return_pct": 52.61,
+     "max_drawdown_pct": 31.97,
+     "time_in_market_pct": 60.7,
+     "winning_trades": 5,
+     "best_trade_pct": 34.5
+    },
+    "100-day average": {
+     "trades": 22,
+     "end_value": 17045.82,
+     "return_pct": 70.46,
+     "max_drawdown_pct": 36.68,
+     "time_in_market_pct": 56.2,
+     "winning_trades": 4,
+     "best_trade_pct": 52.7
+    },
+    "50-day average": {
+     "trades": 34,
+     "end_value": 20551.58,
+     "return_pct": 105.52,
+     "max_drawdown_pct": 26.79,
+     "time_in_market_pct": 55.0,
+     "winning_trades": 8,
+     "best_trade_pct": 50.3
+    },
+    "holding BTC": {
+     "trades": null,
+     "end_value": 14056.08,
+     "return_pct": 40.56,
+     "max_drawdown_pct": 52.97,
+     "time_in_market_pct": null,
+     "winning_trades": null,
+     "best_trade_pct": null
+    },
+    "monthly fixed buys": {
+     "trades": null,
+     "end_value": 7967.85,
+     "return_pct": -20.32,
+     "max_drawdown_pct": 44.88,
+     "time_in_market_pct": null,
+     "winning_trades": null,
+     "best_trade_pct": null
+    },
+    "doing nothing": {
+     "trades": null,
+     "end_value": 10000.0,
+     "return_pct": 0.0,
+     "max_drawdown_pct": 0.0,
+     "time_in_market_pct": null,
+     "winning_trades": null,
+     "best_trade_pct": null
+    }
+   }
+  }
+ }
+}
