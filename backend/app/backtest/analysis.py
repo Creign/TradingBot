@@ -16,7 +16,7 @@ CANDLE_MS = 15 * 60 * 1000
 DAY = 96   # 15-minute candles per day
 
 
-def check_candles(candles: List[Dict[str, Any]]) -> Dict[str, Any]:
+def check_candles(candles: List[Dict[str, Any]], step_ms: int = CANDLE_MS) -> Dict[str, Any]:
     """Count gaps, duplicates, misaligned times and impossible prices."""
     gaps, duplicates, out_of_order = [], 0, 0
     for prev, cur in zip(candles, candles[1:]):
@@ -25,9 +25,9 @@ def check_candles(candles: List[Dict[str, Any]]) -> Dict[str, Any]:
             duplicates += 1
         elif step < 0:
             out_of_order += 1
-        elif step != CANDLE_MS:
+        elif step != step_ms:
             gaps.append({"after_open_time": prev["open_time"],
-                         "missing": step // CANDLE_MS - 1})
+                         "missing": step // step_ms - 1})
     bad = sum(
         1 for c in candles
         if not 0 < c["low"] <= min(c["open"], c["close"])
@@ -39,7 +39,7 @@ def check_candles(candles: List[Dict[str, Any]]) -> Dict[str, Any]:
         "missing": sum(g["missing"] for g in gaps),
         "duplicates": duplicates,
         "out_of_order": out_of_order,
-        "misaligned": sum(1 for c in candles if c["open_time"] % CANDLE_MS),
+        "misaligned": sum(1 for c in candles if c["open_time"] % step_ms),
         "bad_prices": bad,
         "zero_volume": sum(1 for c in candles if c["volume"] == 0),
     }

@@ -175,6 +175,13 @@ def test_check_candles_finds_each_problem():
     assert (found["missing"], found["duplicates"], found["bad_prices"]) == (2, 1, 1)
 
 
+def test_check_candles_accepts_daily_candles():
+    day = 96 * STEP
+    candles = [dict(c, open_time=i * day) for i, c in enumerate(make_candles([100.0] * 5))]
+    found = analysis.check_candles(candles[:2] + candles[3:], step_ms=day)
+    assert (found["missing"], found["misaligned"]) == (1, 0)
+
+
 @pytest.mark.parametrize("fill", ["close", "next_open"])
 def test_equity_curve_ends_at_final_capital(fill):
     candles = random_walk(2000, seed=6)
