@@ -1,0 +1,337 @@
+{
+ "period": "2024-01-01 to 2026-11-30",
+ "verdicts": {
+  "high volatility": {
+   "verdict": "drop",
+   "checks": {
+    "positive at 0.02% and 0.05%": false,
+    "100+ trades": true,
+    "t-stat >= 2.4": false,
+    "positive in 2 of 3 years": false,
+    "better per trade than current": true
+   }
+  },
+  "time limit": {
+   "verdict": "drop",
+   "checks": {
+    "positive at 0.02% and 0.05%": false,
+    "100+ trades": true,
+    "t-stat >= 2.4": false,
+    "positive in 2 of 3 years": false,
+    "better per trade than current": false
+   }
+  },
+  "slower timeframe": {
+   "verdict": "drop",
+   "checks": {
+    "positive at 0.02% and 0.05%": false,
+    "100+ trades": true,
+    "t-stat >= 2.4": false,
+    "positive in 2 of 3 years": false,
+    "better per trade than current": false
+   }
+  }
+ },
+ "results": {
+  "current settings": {
+   "value": null,
+   "slip 0.00%": {
+    "trades": 2131,
+    "return_pct": -35.68,
+    "max_drawdown_pct": 36.121,
+    "win_rate_pct": 57.0,
+    "avg_net_per_trade_pct": -0.2062,
+    "t_stat": -7.38,
+    "pnl_by_year_usdt": {
+     "2024": -1270.64,
+     "2025": -1320.86,
+     "2026": -976.49
+    }
+   },
+   "slip 0.02%": {
+    "trades": 2137,
+    "return_pct": -41.283,
+    "max_drawdown_pct": 41.484,
+    "win_rate_pct": 54.3,
+    "avg_net_per_trade_pct": -0.2483,
+    "t_stat": -8.95,
+    "pnl_by_year_usdt": {
+     "2024": -1447.65,
+     "2025": -1536.8,
+     "2026": -1143.84
+    },
+    "by_exit_reason": {
+     "mean_revert": {
+      "trades": 1623,
+      "losers": 462,
+      "loss_rate_pct": 28.5,
+      "avg_net_per_trade_pct": 0.3541,
+      "pnl_usdt": 4535.85
+     },
+     "stop_loss": {
+      "trades": 514,
+      "losers": 514,
+      "loss_rate_pct": 100.0,
+      "avg_net_per_trade_pct": -2.1503,
+      "pnl_usdt": -8664.13
+     }
+    }
+   },
+   "slip 0.05%": {
+    "trades": 2143,
+    "return_pct": -48.623,
+    "max_drawdown_pct": 48.737,
+    "win_rate_pct": 50.0,
+    "avg_net_per_trade_pct": -0.3099,
+    "t_stat": -11.24,
+    "pnl_by_year_usdt": {
+     "2024": -1869.45,
+     "2025": -1740.03,
+     "2026": -1252.86
+    }
+   },
+   "no costs": {
+    "trades": 2131,
+    "return_pct": -1.496,
+    "max_drawdown_pct": 4.976,
+    "win_rate_pct": 64.2,
+    "avg_net_per_trade_pct": -0.0062,
+    "t_stat": -0.22,
+    "pnl_by_year_usdt": {
+     "2024": 107.88,
+     "2025": -141.14,
+     "2026": -116.3
+    }
+   }
+  },
+  "high volatility": {
+   "value": 0.8,
+   "slip 0.00%": {
+    "trades": 513,
+    "return_pct": -6.672,
+    "max_drawdown_pct": 7.46,
+    "win_rate_pct": 58.1,
+    "avg_net_per_trade_pct": -0.133,
+    "t_stat": -1.67,
+    "pnl_by_year_usdt": {
+     "2024": -165.83,
+     "2025": -422.41,
+     "2026": -78.98
+    }
+   },
+   "slip 0.02%": {
+    "trades": 514,
+    "return_pct": -8.313,
+    "max_drawdown_pct": 8.847,
+    "win_rate_pct": 57.4,
+    "avg_net_per_trade_pct": -0.1673,
+    "t_stat": -2.13,
+    "pnl_by_year_usdt": {
+     "2024": -169.99,
+     "2025": -440.43,
+     "2026": -220.9
+    },
+    "by_exit_reason": {
+     "mean_revert": {
+      "trades": 337,
+      "losers": 42,
+      "loss_rate_pct": 12.5,
+      "avg_net_per_trade_pct": 0.9212,
+      "pnl_usdt": 2995.02
+     },
+     "stop_loss": {
+      "trades": 177,
+      "losers": 177,
+      "loss_rate_pct": 100.0,
+      "avg_net_per_trade_pct": -2.2397,
+      "pnl_usdt": -3826.34
+     }
+    }
+   },
+   "slip 0.05%": {
+    "trades": 514,
+    "return_pct": -11.449,
+    "max_drawdown_pct": 11.932,
+    "win_rate_pct": 54.9,
+    "avg_net_per_trade_pct": -0.235,
+    "t_stat": -3.01,
+    "pnl_by_year_usdt": {
+     "2024": -308.39,
+     "2025": -552.14,
+     "2026": -284.33
+    }
+   },
+   "no costs": {
+    "trades": 513,
+    "return_pct": 3.415,
+    "max_drawdown_pct": 3.573,
+    "win_rate_pct": 60.6,
+    "avg_net_per_trade_pct": 0.0671,
+    "t_stat": 0.84,
+    "pnl_by_year_usdt": {
+     "2024": 241.89,
+     "2025": -100.97,
+     "2026": 200.63
+    }
+   }
+  },
+  "time limit": {
+   "value": 8,
+   "slip 0.00%": {
+    "trades": 2134,
+    "return_pct": -35.839,
+    "max_drawdown_pct": 36.301,
+    "win_rate_pct": 57.1,
+    "avg_net_per_trade_pct": -0.2071,
+    "t_stat": -7.42,
+    "pnl_by_year_usdt": {
+     "2024": -1272.35,
+     "2025": -1323.48,
+     "2026": -988.06
+    }
+   },
+   "slip 0.02%": {
+    "trades": 2140,
+    "return_pct": -41.42,
+    "max_drawdown_pct": 41.638,
+    "win_rate_pct": 54.4,
+    "avg_net_per_trade_pct": -0.249,
+    "t_stat": -8.99,
+    "pnl_by_year_usdt": {
+     "2024": -1449.67,
+     "2025": -1539.44,
+     "2026": -1152.84
+    },
+    "by_exit_reason": {
+     "mean_revert": {
+      "trades": 1612,
+      "losers": 448,
+      "loss_rate_pct": 27.8,
+      "avg_net_per_trade_pct": 0.364,
+      "pnl_usdt": 4624.55
+     },
+     "stop_loss": {
+      "trades": 512,
+      "losers": 512,
+      "loss_rate_pct": 100.0,
+      "avg_net_per_trade_pct": -2.1507,
+      "pnl_usdt": -8624.12
+     },
+     "time_limit": {
+      "trades": 16,
+      "losers": 16,
+      "loss_rate_pct": 100.0,
+      "avg_net_per_trade_pct": -1.1624,
+      "pnl_usdt": -142.39
+     }
+    }
+   },
+   "slip 0.05%": {
+    "trades": 2146,
+    "return_pct": -48.77,
+    "max_drawdown_pct": 48.896,
+    "win_rate_pct": 50.1,
+    "avg_net_per_trade_pct": -0.3108,
+    "t_stat": -11.28,
+    "pnl_by_year_usdt": {
+     "2024": -1871.86,
+     "2025": -1744.89,
+     "2026": -1260.27
+    }
+   },
+   "no costs": {
+    "trades": 2134,
+    "return_pct": -1.68,
+    "max_drawdown_pct": 4.955,
+    "win_rate_pct": 64.2,
+    "avg_net_per_trade_pct": -0.0071,
+    "t_stat": -0.25,
+    "pnl_by_year_usdt": {
+     "2024": 107.91,
+     "2025": -143.02,
+     "2026": -132.93
+    }
+   }
+  },
+  "slower timeframe": {
+   "value": 30,
+   "slip 0.00%": {
+    "trades": 1158,
+    "return_pct": -26.412,
+    "max_drawdown_pct": 27.29,
+    "win_rate_pct": 56.0,
+    "avg_net_per_trade_pct": -0.2633,
+    "t_stat": -5.07,
+    "pnl_by_year_usdt": {
+     "2024": -1026.73,
+     "2025": -978.34,
+     "2026": -636.15
+    }
+   },
+   "slip 0.02%": {
+    "trades": 1162,
+    "return_pct": -30.303,
+    "max_drawdown_pct": 30.79,
+    "win_rate_pct": 54.2,
+    "avg_net_per_trade_pct": -0.3091,
+    "t_stat": -6.02,
+    "pnl_by_year_usdt": {
+     "2024": -1136.1,
+     "2025": -1118.42,
+     "2026": -775.76
+    },
+    "by_exit_reason": {
+     "mean_revert": {
+      "trades": 773,
+      "losers": 143,
+      "loss_rate_pct": 18.5,
+      "avg_net_per_trade_pct": 0.7198,
+      "pnl_usdt": 4694.3
+     },
+     "stop_loss": {
+      "trades": 389,
+      "losers": 389,
+      "loss_rate_pct": 100.0,
+      "avg_net_per_trade_pct": -2.3537,
+      "pnl_usdt": -7724.58
+     }
+    }
+   },
+   "slip 0.05%": {
+    "trades": 1170,
+    "return_pct": -34.972,
+    "max_drawdown_pct": 35.385,
+    "win_rate_pct": 52.6,
+    "avg_net_per_trade_pct": -0.3662,
+    "t_stat": -7.2,
+    "pnl_by_year_usdt": {
+     "2024": -1370.1,
+     "2025": -1267.23,
+     "2026": -859.83
+    }
+   },
+   "no costs": {
+    "trades": 1158,
+    "return_pct": -7.238,
+    "max_drawdown_pct": 9.996,
+    "win_rate_pct": 60.4,
+    "avg_net_per_trade_pct": -0.0633,
+    "t_stat": -1.22,
+    "pnl_by_year_usdt": {
+     "2024": -269.79,
+     "2025": -331.49,
+     "2026": -122.48
+    }
+   }
+  }
+ },
+ "holding_eth": {
+  "return_pct": -27.19,
+  "max_drawdown_pct": 69.27,
+  "do_nothing_return_pct": 0.0
+ },
+ "eth_btc_correlation": {
+  "15m": 0.823,
+  "daily": 0.827
+ }
+}

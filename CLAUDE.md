@@ -283,6 +283,7 @@ The machine runs **Python 3.9**. All code must use `Optional[X]` from `typing` i
 - `backtest/analysis.py` — pure helpers: candle checks, trend/range label, volatility, mark-to-market equity, buy and hold.
 - `scripts/fetch_public_klines.py` builds the CSV from Binance's public files (no keys). `scripts/tr1_backtest.py` runs the TR1 study.
 - **TR1 result (2026-12-28): stop.** The strategy loses after costs on 2024-2026 data in every variant tested; see `docs/tr1/REPORT.md`. The 2024-01 to 2026-11 data is no longer unseen.
+- **TR2 result (2026-12-28): drop all three ideas** (high volatility only, time limit, slower timeframe) on ETHUSDT; see `docs/tr2/REPORT.md`. Run with `scripts/tr2_backtest.py`. ETH 2024-01 to 2026-11 is used up too.
 
 ---
 
