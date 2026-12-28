@@ -58,6 +58,65 @@ def test_no_look_ahead(fill, edge):
     assert past == before_cut(b)
 
 
+@pytest.mark.parametrize("idea", ["volatility", "time_limit", "slower"])
+def test_no_look_ahead_in_tr2_ideas(idea):
+    cut = 4000
+    a, other = random_walk(6000, seed=7), random_walk(6000, seed=8)
+    b = a[:cut] + other[cut:]
+    limit = engine._iso(a[cut]["open_time"])
+
+    def before_cut(candles):
+        extra = {}
+        if idea == "volatility":
+            extra["entry_allowed"] = analysis.high_volatility_mask(candles, 0.5, history=500)
+        elif idea == "time_limit":
+            extra["max_hold_hours"] = 2
+        else:
+            candles = analysis.resample(candles, 60)
+        trades = engine.run_backtest(candles, fill="next_open", **extra).trades
+        return [t for t in trades if t["exit_time"] < limit]
+
+    past = before_cut(a)
+    assert len(past) >= 5
+    assert past == before_cut(b)
+
+
+def test_time_limit_sells_at_the_open_after_n_hours():
+    # Entered at the open of candle 41, then stuck below the mean, above the stop.
+    candles = make_candles([100.0] * 40 + [50.0] + [50.1] * 15)
+    trade = engine.run_backtest(candles, fill="next_open", max_hold_hours=2).trades[0]
+    assert trade["exit_reason"] == "time_limit"
+    assert trade["exit_time"] == engine._iso((41 + 8) * STEP)
+
+
+def test_entry_allowed_blocks_entries_and_checks_length():
+    candles = make_candles(DIP)
+    assert engine.run_backtest(candles, entry_allowed=[False] * len(candles)).trades == []
+    with pytest.raises(ValueError):
+        engine.run_backtest(candles, entry_allowed=[True])
+
+
+def test_high_volatility_mask_matches_a_direct_calculation():
+    candles, q, history = random_walk(900, seed=9), 0.67, 300
+    mask = analysis.high_volatility_mask(candles, q, history=history)
+    vols = [analysis.volatility_at(candles, i) for i in range(len(candles))]
+    first = analysis.DAY + history
+    assert not any(mask[:first])
+    expected = [vols[i] >= sorted(vols[i - history:i])[int(q * history)]
+                for i in range(first, len(candles))]
+    assert mask[first:] == expected and any(expected) and not all(expected)
+
+
+def test_resample_builds_hourly_candles():
+    candles = make_candles([10.0, 14.0, 9.0, 12.0, 20.0], volumes=[1, 2, 3, 4, 5])
+    hour, partial = analysis.resample(candles, 60)
+    assert (hour["open"], hour["close"], hour["volume"]) == (10.0, 12.0, 10)
+    assert hour["high"] == max(c["high"] for c in candles[:4])
+    assert hour["low"] == min(c["low"] for c in candles[:4])
+    assert (hour["open_time"], hour["close_time"]) == (0, 4 * STEP - 1)
+    assert partial["open_time"] == 4 * STEP
+
+
 def test_regime_and_volatility_ignore_the_future():
     a, i = random_walk(3000, seed=3), 2000
     b = a[: i + 1] + random_walk(3000, seed=4)[i + 1:]

@@ -8,7 +8,7 @@ Everything "at index i" uses candles up to and including i only.
 
 import math
 import statistics
-from bisect import bisect_right
+from bisect import bisect_left, bisect_right, insort
 from datetime import datetime
 from typing import Any, Dict, List, Optional
 
@@ -68,6 +68,53 @@ def volatility_at(candles: List[Dict[str, Any]], i: int, period: int = DAY) -> O
         return None
     closes = [c["close"] for c in candles[i - period: i + 1]]
     return statistics.pstdev(math.log(b / a) for a, b in zip(closes, closes[1:]))
+
+
+def high_volatility_mask(candles: List[Dict[str, Any]], quantile: float,
+                         period: int = DAY, history: int = 90 * DAY) -> List[bool]:
+    """
+    True where volatility_at() is at or above the given quantile of its own
+    previous `history` values.  False until that much history exists.
+    """
+    sums, squares = [0.0], [0.0]
+    for a, b in zip(candles, candles[1:]):
+        r = math.log(b["close"] / a["close"])
+        sums.append(sums[-1] + r)
+        squares.append(squares[-1] + r * r)
+
+    mask: List[bool] = []
+    past: List[float] = []      # previous values in time order
+    ranked: List[float] = []    # the last `history` of them, sorted
+    for i in range(len(candles)):
+        if i < period:
+            mask.append(False)
+            continue
+        mean = (sums[i] - sums[i - period]) / period
+        var = (squares[i] - squares[i - period]) / period - mean * mean
+        vol = math.sqrt(max(var, 0.0))
+        mask.append(len(ranked) == history and vol >= ranked[int(quantile * history)])
+        if len(ranked) == history:
+            del ranked[bisect_left(ranked, past[-history])]
+        past.append(vol)
+        insort(ranked, vol)
+    return mask
+
+
+def resample(candles: List[Dict[str, Any]], minutes: int) -> List[Dict[str, Any]]:
+    """Merge candles into slower ones on UTC boundaries (a gap leaves a partial one)."""
+    size = minutes * 60_000
+    out: List[Dict[str, Any]] = []
+    for c in candles:
+        start = c["open_time"] - c["open_time"] % size
+        if out and out[-1]["open_time"] == start:
+            bar = out[-1]
+            bar["high"] = max(bar["high"], c["high"])
+            bar["low"] = min(bar["low"], c["low"])
+            bar["close"] = c["close"]
+            bar["volume"] += c["volume"]
+        else:
+            out.append({**c, "open_time": start, "close_time": start + size - 1})
+    return out
 
 
 def _ms(iso: str) -> int:

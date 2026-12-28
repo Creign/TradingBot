@@ -3,7 +3,7 @@ from __future__ import annotations
 Build the backtest CSV from Binance's public kline files (no login, no keys).
 
 Usage:
-    python scripts/fetch_public_klines.py [FROM YYYY-MM] [TO YYYY-MM]
+    python scripts/fetch_public_klines.py [FROM YYYY-MM] [TO YYYY-MM] [SYMBOL]
 
 Each monthly zip is checked against Binance's published SHA-256 before use.
 """
@@ -21,7 +21,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 from app.backtest import data_loader                  # noqa: E402
 from app.backtest.analysis import check_candles       # noqa: E402
 
-BASE = "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/15m"
+BASE = "https://data.binance.vision/data/spot/monthly/klines"
 
 
 def months(first: str, last: str):
@@ -55,17 +55,19 @@ def parse(text: str):
 def main() -> None:
     first = sys.argv[1] if len(sys.argv) > 1 else "2020-01"
     last = sys.argv[2] if len(sys.argv) > 2 else "2026-11"
+    symbol = sys.argv[3].upper() if len(sys.argv) > 3 else "BTCUSDT"
     candles = []
     for m in months(first, last):
-        name = f"BTCUSDT-15m-{m}"
-        blob = get(f"{BASE}/{name}.zip")
-        expected = get(f"{BASE}/{name}.zip.CHECKSUM").decode().split()[0]
+        name = f"{symbol}-15m-{m}"
+        url = f"{BASE}/{symbol}/15m/{name}.zip"
+        blob = get(url)
+        expected = get(url + ".CHECKSUM").decode().split()[0]
         if hashlib.sha256(blob).hexdigest() != expected:
             raise SystemExit(f"{name}: checksum mismatch")
         candles.extend(parse(zipfile.ZipFile(io.BytesIO(blob)).read(f"{name}.csv").decode()))
         print(f"{m}: {len(candles)} candles so far", flush=True)
     print(json.dumps(check_candles(candles), indent=1))
-    print("Saved", data_loader.write_to_csv("BTCUSDT", "15m", candles))
+    print("Saved", data_loader.write_to_csv(symbol, "15m", candles))
 
 
 if __name__ == "__main__":

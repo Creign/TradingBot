@@ -24,7 +24,7 @@ Simplifications vs live trading (documented so results aren't over-trusted)
 import logging
 from dataclasses import dataclass, field, asdict
 from datetime import datetime, timezone
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Any, Optional, Sequence
 
 from app.strategies.bollinger_bands import BollingerBandStrategy
 from app.strategies.base_strategy import SignalDirection
@@ -81,6 +81,8 @@ def run_backtest(
     fill: str = "close",             # "close" (signal candle) or "next_open"
     slippage_pct: float = 0.0,       # adverse price move per side
     min_expected_move_pct: float = 0.0,  # weak-trade filter: move to middle band
+    max_hold_hours: Optional[float] = None,       # sell once open this long
+    entry_allowed: Optional[Sequence[bool]] = None,  # per candle; must be causal
 ) -> BacktestReport:
     """
     Run a full backtest over the candle list.
@@ -94,6 +96,8 @@ def run_backtest(
     """
     if fill not in ("close", "next_open"):
         raise ValueError(f"Unknown fill mode: {fill}")
+    if entry_allowed is not None and len(entry_allowed) != len(candles):
+        raise ValueError("entry_allowed needs one value per candle")
 
     strategy = BollingerBandStrategy(
         period=bb_period,
@@ -141,11 +145,12 @@ def run_backtest(
         candle = candles[i]
         price = candle["close"]
         if fill == "close":
-            fill_price, ts = price, _iso(candle["close_time"])
+            fill_price, fill_ms = price, candle["close_time"]
         elif i + 1 < len(candles):
-            fill_price, ts = candles[i + 1]["open"], _iso(candles[i + 1]["open_time"])
+            fill_price, fill_ms = candles[i + 1]["open"], candles[i + 1]["open_time"]
         else:
             break   # No next candle to fill on; end-of-data close handles the rest.
+        ts = _iso(fill_ms)
 
         # ── Manage an open position ───────────────────────────────────────────
         if position is not None:
@@ -158,9 +163,14 @@ def run_backtest(
             )
             if should_exit:
                 close_position(fill_price, ts, _reason_code(reason))
+            elif max_hold_hours is not None and \
+                    candle["close_time"] + 1 - position["entry_ms"] >= max_hold_hours * 3_600_000:
+                close_position(fill_price, ts, "time_limit")
             continue   # One action per candle — don't also enter this bar.
 
         # ── Look for an entry ─────────────────────────────────────────────────
+        if entry_allowed is not None and not entry_allowed[i]:
+            continue
         signal = strategy.generate_signal(window)
         if signal.direction != SignalDirection.LONG:
             # This backtest only takes long mean-reversion entries (matches
@@ -189,6 +199,7 @@ def run_backtest(
         capital -= sizing.notional_usdt + entry_fee   # cash spent + fee
         position = {
             "entry_time": ts,
+            "entry_ms": fill_ms,
             "entry_price": fill_price,
             "quantity": sizing.quantity,
             "entry_fee": entry_fee,
