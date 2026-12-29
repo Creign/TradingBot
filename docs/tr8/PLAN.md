@@ -14,6 +14,7 @@ No setting here was chosen or checked by running these rules on past prices. Eac
 - **First forward day: 2027-01-01, 00:00 UTC**, with 10,000 USDT of pretend capital each. At that open each rule takes the BTC share it calls for after the 2026-12-31 close.
 - 0.1% fee and 0.02% slippage per side (primary). Stress case: 0.05% slippage. Slippage is assumed, not measured. Only the amount bought or sold pays costs.
 - "Share" means BTC value divided by account value. A trade to share *s* buys or sells the difference between *s* and the current share, measured at the open price before costs. Between trades nothing is adjusted, so the real share drifts with the price.
+- **Costs come out of the amount being traded, so cash never goes below zero.** Spending *x* USDT buys *x* × (1 − fee) ÷ (open × (1 + slippage)) BTC. Selling *q* BTC brings in *q* × open × (1 − slippage) × (1 − fee) USDT. A buy to 100% spends all the cash and simply gets less BTC. This is the formula TR5's code already uses, and it is the same here for the rules, holding BTC and the fixed splits.
 - At each update, BTC still held is valued as if sold at the last close, with costs. That pretend sale is not a trade.
 
 ## Rule A: half BTC, half USDT
@@ -81,7 +82,7 @@ Shown for each: return after costs, max drawdown (largest fall from a previous p
 If the pass mark is met, these must hold too, or the final verdict is **not enough evidence**:
 1. Minimum activity is met.
 2. The whole pass mark is also met at 0.05% slippage.
-3. B and C only: **timing beats luck.** Slide the rule's list of daily targets along the forward days by every possible number of days, wrapping round, and trade whenever the slid target changes. At most **2.5%** of these shifted calendars may match or beat the real one on both end value and drawdown (0.02% slippage).
+3. B and C only: **timing beats luck.** Take the target **in force** on each forward day, meaning the one set at the last trade, not the raw target that moves every day. Slide that list along the forward days by every number of days from 1 to one less than the number of days, wrapping round. The zero shift is the real calendar, so it is left out. Each shifted run starts with the same 10,000 USDT, takes its first day's target at the first open, trades only when the slid target changes, and pays the same costs. At most **2.5%** of these shifted calendars may match or beat the real one on both end value and drawdown (0.02% slippage).
 
 ## Testing several rules at once
 With several rules, one can pass by luck.
@@ -93,4 +94,5 @@ With several rules, one can pass by luck.
 ## What to expect
 - **A strong rise in BTC makes every rule here likely to fail**, because they hold less than 100%. For example, without rebalancing or costs, rule A misses the 80% mark once BTC is up more than about 67%. That is the price of smaller drops, and the mark is kept so results compare with TR4 and TR5.
 - A falling or flat BTC makes the first two marks easy. That is why B and C must also beat the fixed split.
+- **C's 30 completed trades are not 30 independent trades.** They come from nine overlapping lengths on one price series, so they count as far fewer.
 - Two to four years is about one market cycle or less. A pass means "better on this mark, in this period", not "made money", and would not approve paper or live trading.
