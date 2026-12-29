@@ -1,0 +1,31 @@
+{
+ "BTCUSD": {
+  "first": "2012-01-01",
+  "last": "2017-07-31",
+  "candles": 2036,
+  "days_without_trades": 3,
+  "longest_run": 3,
+  "days_left_out": [
+   "2015-01-06",
+   "2015-01-07",
+   "2015-01-08"
+  ],
+  "median_difference_pct": 0.233,
+  "days_far_off_pct": 0.098,
+  "problems": [],
+  "passed": true,
+  "sha256": "88b263005b341994a89480c00412376a3b13fd167ebed235ba36080c37e37903",
+  "second_source": "Coin Metrics"
+ },
+ "ETHUSDT": {
+  "first": "2017-08-17",
+  "last": "2019-12-31",
+  "candles": 867,
+  "days_without_trades": 0,
+  "longest_run": 0,
+  "days_left_out": [],
+  "problems": [],
+  "passed": true,
+  "sha256": "02a63457d382013686172721f47947bb36a4e1bf7010bfb05468d8a49b987300"
+ }
+}
