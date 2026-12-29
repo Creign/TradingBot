@@ -29,7 +29,10 @@ Binance public daily 1d spot files for **ETHUSDT** and **SOLUSDT**, UTC, each ch
 - Closes from 2025-01-01 to 2026-12-31 only warm up the rules. No return is worked out or shown for them.
 - Only finished UTC days are used. If yesterday's file isn't published yet for one coin, both coins are reported up to the last day they share.
 - Any other missing day, or a bad candle, in either coin stops the update and leaves both coins' results unchanged. Nothing is filled in.
-- If Binance stops trading a coin or renames it, the update stops and I report it. The rules can then no longer pass on both coins.
+- **If Binance stops trading a coin, or renames it, before a verdict day:**
+  - Every rule without a verdict yet gets this as its final result: **"not enough evidence: <coin> stopped trading on <date>"**. The date is the coin's last full trading day. Verdicts already given stay.
+  - Both coins' figures up to the last day they share stay in the status, and the stopped coin's last closing price is named. A coin that fails is never dropped from the results, and no other coin takes its place.
+  - The missing file first stops the update, like any missing day. The stop is recorded by hand in `docs/tr11/stopped.json`, in its own commit that names Binance's notice, and only when Binance has announced it. Tracking of both coins ends there.
 
 ## What each rule is compared with
 Over the same days, start, capital and costs, for each coin:
