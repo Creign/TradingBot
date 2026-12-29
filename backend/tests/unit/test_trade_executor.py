@@ -2,15 +2,14 @@
 Unit tests for services/trade_executor.py.
 
 Only the pure helper functions are tested here (fill-price extraction,
-P&L calculation, quantity formatting).  Order-placement functions require
-a live Binance connection and are covered in integration tests (Step 8).
+P&L calculation).  Orders and quantity rules are covered against a fake
+exchange in test_engine_safety.py.
 """
 
 import pytest
 from app.services.trade_executor import (
     extract_fill_price,
     calculate_pnl,
-    _format_quantity,
 )
 
 
@@ -85,17 +84,3 @@ def test_pnl_zero_on_flat():
     pnl_usdt, pnl_pct = calculate_pnl(100.0, 100.0, 1.0)
     assert pnl_usdt == pytest.approx(0.0)
     assert pnl_pct  == pytest.approx(0.0)
-
-
-# ── _format_quantity ──────────────────────────────────────────────────────────
-
-def test_format_quantity_precision():
-    assert _format_quantity(0.00100000) == "0.00100000"
-
-
-def test_format_quantity_whole_number():
-    assert _format_quantity(1.0) == "1.00000000"
-
-
-def test_format_quantity_tiny():
-    assert _format_quantity(0.00000001) == "0.00000001"

@@ -43,15 +43,19 @@ loss_pct     = −daily_change          # a drop is a positive loss
 tripped = loss_pct ≥ 2%
 ```
 
-- **Opening balance** = the first account snapshot at 00:00 UTC.
+- **Opening balance** = the first account snapshot of the UTC day. The first
+  strategy cycle after 00:00 UTC takes it, or `start()` if the bot starts later.
+  It is saved, so restarting the bot doesn't reset the day's loss.
 - **Early warning:** at 75% of the limit (i.e. −1.5%), `is_approaching_limit()`
   returns true so an early Telegram warning can be sent before the trip.
 - **Recovery:** the bot stays paused until **manually reset**
   (`POST /bot/reset-circuit-breaker`) — and you should understand *why* it
   tripped first. The reset does not erase the day's loss, so if the account is
   still down ≥ 2% it will trip again immediately.
-- **Fail-safe:** if the opening balance can't be read (0), the breaker does
-  **not** trip (it can't compute a percentage) — but this is logged.
+- **While paused**, by the breaker or by hand, nothing new opens but an open
+  position keeps its stop-loss and mean-revert exits.
+- **Fail-safe:** if the opening balance can't be read, the breaker can't be
+  checked, so the engine opens **no new trades** until it can.
 
 ---
 
@@ -141,9 +145,10 @@ Capital 10,000 USDT, all in cash, BTC at 65,000:
 
 > `POST /bot/kill` · `bot_engine.kill()` · frontend `/kill-switch`
 
-The human escape hatch. It **cancels all open orders** on Binance, clears the
-in-memory position, and stops the bot — bypassing the normal stop flow so it
-works even if the engine is stuck. Use it whenever something looks wrong.
+The human escape hatch. It stops the bot, then **cancels all open orders** on
+Binance. It **does not sell**: BTC still held stays in `open_position`, and
+`last_error` says how much. Nothing watches that BTC until you sell it on
+Binance or start the bot again. See [tr7/OPTIONS.md](tr7/OPTIONS.md).
 
 ---
 

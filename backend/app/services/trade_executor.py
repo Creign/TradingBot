@@ -20,74 +20,97 @@ Design rules
 """
 
 import logging
-from datetime import datetime, timezone
-from typing import Optional
+from decimal import Decimal
+from typing import Optional, Tuple
+from uuid import uuid4
 
 from binance.exceptions import BinanceAPIException
 
 from app.services.binance_client import get_client
-from app.services.market_data import get_current_price
 
 logger = logging.getLogger(__name__)
+
+SIDE_BUY = "BUY"
+SIDE_SELL = "SELL"
+
+# Binance's standard spot fee, used when an order response doesn't state the fee in BTC or USDT.
+STANDARD_FEE_PCT = 0.001
+
+_UNKNOWN_RESULT_CODES = (-1006, -1007)   # "execution status unknown"
+_ORDER_NOT_FOUND = -2013
+_NOTHING_TO_CANCEL = -2011
 
 
 # ── Order placement ───────────────────────────────────────────────────────────
 
-async def place_market_buy(
-    symbol: str,
-    quantity: float,
-) -> dict:
+class OrderStatusUnknown(RuntimeError):
+    """The order was sent but no clear answer came back: it may have filled."""
+
+    def __init__(self, client_order_id: str, cause: Exception):
+        super().__init__(f"No clear answer from Binance for order {client_order_id}: {cause!r}")
+        self.client_order_id = client_order_id
+
+
+async def place_market_buy(symbol: str, quantity: float, price: float) -> dict:
+    """Market-buy `quantity` (already risk-sized).  See _place_market_order."""
+    return await _place_market_order(symbol, SIDE_BUY, quantity, price)
+
+
+async def place_market_sell(symbol: str, quantity: float, price: float) -> dict:
+    """Market-sell `quantity`, for mean-revert and stop-loss exits alike."""
+    return await _place_market_order(symbol, SIDE_SELL, quantity, price)
+
+
+async def _place_market_order(symbol: str, side: str, quantity: float, price: float) -> dict:
     """
-    Place a market buy order on Binance and return the order response.
+    Place a market order and return the raw Binance response.
 
-    Parameters
-    ----------
-    symbol   : Trading pair, e.g. "BTCUSDT".
-    quantity : Base-asset amount to purchase (already risk-sized).
+    `price` is the current market price, used for the minimum-value check.
 
-    Returns
-    -------
-    dict — raw Binance order response including orderId, fills, price, etc.
+    Raises OrderStatusUnknown if the order may have gone through, and
+    RuntimeError if it definitely did not.
+    """
+    client = await get_client()
+    sendable = market_quantity(quantity, price, await client.get_symbol_info(symbol))
+    if sendable == 0:
+        raise RuntimeError(f"{side} order not sent: {quantity:.8f} {symbol} is below Binance's minimum order")
 
-    Raises RuntimeError on Binance API errors so the caller can log and alert.
+    client_order_id = f"tb-{uuid4().hex}"
+    place = client.order_market_buy if side == SIDE_BUY else client.order_market_sell
+    try:
+        order = await place(symbol=symbol, quantity=f"{sendable:f}", newClientOrderId=client_order_id)
+    except BinanceAPIException as exc:
+        if exc.status_code >= 500 or exc.code in _UNKNOWN_RESULT_CODES:
+            raise OrderStatusUnknown(client_order_id, exc) from exc
+        raise RuntimeError(f"{side} order failed for {symbol}: {exc.message}") from exc
+    except Exception as exc:   # timeouts and dropped connections
+        raise OrderStatusUnknown(client_order_id, exc) from exc
+    logger.info("%s order placed: symbol=%s qty=%s orderId=%s", side, symbol, sendable, order.get("orderId"))
+    return order
+
+
+async def find_order(symbol: str, client_order_id: str) -> Optional[dict]:
+    """
+    Look up an order whose result is unknown.  None means it never reached Binance.
+
+    Raises if Binance can't be asked or the order is still being filled.
     """
     client = await get_client()
     try:
-        order = await client.order_market_buy(
-            symbol=symbol,
-            quantity=_format_quantity(quantity),
-        )
-        logger.info(
-            "BUY order placed: symbol=%s qty=%s orderId=%s",
-            symbol, quantity, order.get("orderId"),
-        )
-        return order
+        order = await client.get_order(symbol=symbol, origClientOrderId=client_order_id)
     except BinanceAPIException as exc:
-        raise RuntimeError(f"BUY order failed for {symbol}: {exc.message}") from exc
+        if exc.code == _ORDER_NOT_FOUND:
+            return None
+        raise
+    if order["status"] in ("NEW", "PENDING_NEW", "PARTIALLY_FILLED"):
+        raise RuntimeError(f"order is still {order['status']}")
+    return order
 
 
-async def place_market_sell(
-    symbol: str,
-    quantity: float,
-) -> dict:
-    """
-    Place a market sell order on Binance and return the order response.
-
-    Used for both normal exits (mean revert) and stop-loss exits.
-    """
+async def is_sellable(symbol: str, quantity: float, price: float) -> bool:
+    """True if Binance would accept a market sell of `quantity`."""
     client = await get_client()
-    try:
-        order = await client.order_market_sell(
-            symbol=symbol,
-            quantity=_format_quantity(quantity),
-        )
-        logger.info(
-            "SELL order placed: symbol=%s qty=%s orderId=%s",
-            symbol, quantity, order.get("orderId"),
-        )
-        return order
-    except BinanceAPIException as exc:
-        raise RuntimeError(f"SELL order failed for {symbol}: {exc.message}") from exc
+    return market_quantity(quantity, price, await client.get_symbol_info(symbol)) > 0
 
 
 async def cancel_all_open_orders(symbol: str) -> list:
@@ -95,7 +118,8 @@ async def cancel_all_open_orders(symbol: str) -> list:
     Cancel every open order for a symbol.
 
     Called by the kill switch to ensure no resting orders remain after
-    the bot is stopped.  Returns the list of cancelled orders.
+    the bot is stopped.  Returns the list of cancelled orders, and raises
+    RuntimeError if they could not be cancelled.
     """
     client = await get_client()
     try:
@@ -103,9 +127,8 @@ async def cancel_all_open_orders(symbol: str) -> list:
         logger.warning("Cancelled all open orders for %s: %d orders", symbol, len(cancelled))
         return cancelled
     except BinanceAPIException as exc:
-        # Log but don't raise — we still want the bot to stop even if
-        # cancellation partially fails.
-        logger.error("Error cancelling orders for %s: %s", symbol, exc.message)
+        if exc.code != _NOTHING_TO_CANCEL:
+            raise RuntimeError(exc.message) from exc
         return []
 
 
@@ -135,6 +158,37 @@ def extract_fill_price(order: dict) -> float:
     return float(order.get("price", 0))
 
 
+def executed_quantity(order: dict) -> float:
+    """Base-asset amount that really filled, before fees."""
+    return float(order.get("executedQty", 0))
+
+
+def order_fees(order: dict, symbol: str, side: str) -> Tuple[float, float]:
+    """
+    Return (fee taken from the BTC received, total fee in USDT) for a filled order.
+
+    shortcut: fees paid in another asset such as BNB, and orders without
+    fills, count at the standard rate; look up that asset's price if exact
+    figures ever matter.
+    """
+    fills = order.get("fills")
+    if not fills:
+        fee_usdt = executed_quantity(order) * extract_fill_price(order) * STANDARD_FEE_PCT
+        return (executed_quantity(order) * STANDARD_FEE_PCT if side == SIDE_BUY else 0.0), fee_usdt
+
+    fee_base = fee_usdt = 0.0
+    for fill in fills:
+        price, commission, asset = float(fill["price"]), float(fill["commission"]), fill["commissionAsset"]
+        if symbol.startswith(asset):
+            fee_base += commission
+            fee_usdt += commission * price
+        elif symbol.endswith(asset):
+            fee_usdt += commission
+        else:
+            fee_usdt += float(fill["qty"]) * price * STANDARD_FEE_PCT
+    return fee_base, fee_usdt
+
+
 # ── P&L calculation ───────────────────────────────────────────────────────────
 
 def calculate_pnl(
@@ -142,12 +196,13 @@ def calculate_pnl(
     exit_price: float,
     quantity: float,
     side: str = "BUY",
+    fees_usdt: float = 0.0,
 ) -> tuple:
     """
     Calculate realised P&L for a closed trade.
 
     Returns (pnl_usdt, pnl_pct) where:
-      pnl_usdt  = (exit - entry) * qty        for longs
+      pnl_usdt  = (exit - entry) * qty - fees   for longs
       pnl_pct   = pnl_usdt / (entry * qty)
     """
     if side == "BUY":
@@ -156,6 +211,7 @@ def calculate_pnl(
         # Short: profit when price falls
         pnl_usdt = (entry_price - exit_price) * quantity
 
+    pnl_usdt -= fees_usdt
     cost_basis = entry_price * quantity
     pnl_pct = pnl_usdt / cost_basis if cost_basis > 0 else 0.0
     return round(pnl_usdt, 8), round(pnl_pct, 8)
@@ -163,11 +219,26 @@ def calculate_pnl(
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
 
-def _format_quantity(quantity: float) -> str:
+def market_quantity(quantity: float, price: float, symbol_info: dict) -> Decimal:
     """
-    Format quantity to 8 decimal places as a string.
+    Round `quantity` down to what Binance accepts for a market order.
 
-    Binance requires quantity as a string and is strict about precision —
-    sending too many decimal places returns a filter error.
+    Applies the lot-size and minimum-value filters from exchangeInfo.
+    Returns 0 when nothing valid can be sent.
     """
-    return f"{quantity:.8f}"
+    filters = {f["filterType"]: f for f in symbol_info["filters"]}
+    qty = Decimal(str(quantity))
+    for name in ("LOT_SIZE", "MARKET_LOT_SIZE"):
+        lot = filters.get(name)
+        if lot is None:
+            continue
+        step = Decimal(lot["stepSize"])
+        qty = min(qty, Decimal(lot["maxQty"]))
+        if step > 0:
+            qty = qty // step * step
+        if qty < Decimal(lot["minQty"]):
+            return Decimal(0)
+    for name in ("NOTIONAL", "MIN_NOTIONAL"):
+        if name in filters and qty * Decimal(str(price)) < Decimal(filters[name]["minNotional"]):
+            return Decimal(0)
+    return qty

@@ -306,7 +306,7 @@ The machine runs **Python 3.9**. All code must use `Optional[X]` from `typing` i
 
 - `services/trade_repository.py` — the ONLY module that touches the `trades`/`positions` tables. Engine and routes call it; never query models directly elsewhere.
 - Each repo function opens its own short-lived `get_db()` session — safe to call from the scheduler loop (no request-scoped session there).
-- Engine `_open_position` → `create_trade()` + `upsert_position()`; `_close_position` → `close_trade()` + `delete_position()`. DB failure is caught and logged but does NOT discard the live in-memory position (avoids orphaning the exchange position).
+- Engine `_open_position` → `create_trade()` + `upsert_position()`; `_close_position` → `close_trade()` + `delete_position()`. DB failure is caught and logged, does NOT discard the live in-memory position, and is retried every cycle.
 - `OpenPosition.trade_id` links in-memory state to the DB row so closes target the right trade.
 - `_exit_reason_code()` maps strategy sentences → stored codes: `stop_loss` | `mean_revert` | `manual`.
 - `/trades` route is fully wired: `GET /trades` (paginated, filter by symbol/status), `GET /trades/open` (enriched with live price), `GET /trades/{id}` (404 if missing).
@@ -318,13 +318,19 @@ The machine runs **Python 3.9**. All code must use `Optional[X]` from `typing` i
 ## Bot engine notes
 
 - `services/bot_engine.py` — module-level `_state: EngineState` holds all mutable state; status endpoint reads it directly (no DB round-trip).
-- `start()` fetches opening balance for circuit breaker baseline; catches `Exception` (not just `RuntimeError`) because python-binance raises `AssertionError` when keys are absent.
+- **TR7 (2026-12-30) safety rules**, tested in `tests/unit/test_engine_safety.py` against a fake exchange; open choices in `docs/tr7/OPTIONS.md`:
+  - Long only: SHORT signals are ignored.
+  - `start()` raises `StartRefused` (HTTP 409) for real money without `ALLOW_LIVE_TRADING=true`, or when a saved position can't be checked against the account's BTC.
+  - Paused (by hand or breaker) means no new trades; exits still run.
+  - `kill()` never sells and keeps reporting held BTC.
+  - Order quantities go through `trade_executor.market_quantity()` (Binance filters); positions store the quantity after the BTC fee; P&L is after fees.
+  - An order with no clear answer is kept in `_state.unresolved_order` and looked up by client order id before anything else happens. Never re-send it.
+  - Opening balance = first `account_snapshots` row of the UTC day; without it no new trades open.
 - Strategy loop fires immediately on start (`next_run_time=now`), then every 15 min via APScheduler.
 - Cycle flow: fetch candles → check exit on open position → run strategy → risk gates → open position.
-- `kill()` calls `cancel_all_open_orders()` then `stop()`; order cancel errors are logged but don't prevent the stop.
+- `kill()` calls `stop()` then `cancel_all_open_orders()`; cancel errors go into `last_error` but don't prevent the stop.
 - `POST /bot/reset-circuit-breaker` clears the flag and resumes — user must confirm root cause first.
-- `services/trade_executor.py` — `extract_fill_price()` computes weighted average from Binance fills; `calculate_pnl()` handles long/short; `_format_quantity()` formats to 8dp string for Binance API.
-- Trade DB persistence (open/close rows) is stubbed with TODO comments — wired in Step 8.
+- `services/trade_executor.py` — `extract_fill_price()` computes weighted average from Binance fills; `calculate_pnl()` handles long/short; `market_quantity()` rounds down to Binance's filters.
 - Unit tests: 84 total (all passing) — `tests/unit/test_trade_executor.py` and `test_bot_engine.py`.
 
 ---

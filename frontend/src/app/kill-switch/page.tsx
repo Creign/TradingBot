@@ -18,9 +18,13 @@ export default function KillSwitchPage() {
     setKilling(true);
     setResult(null);
     try {
-      await api.killBot();
+      const status = await api.killBot();
       await mutate("/bot/status");
-      setResult("Bot stopped. All open orders cancelled.");
+      setResult(
+        status.last_error
+          ? `Bot stopped. ${status.last_error}`
+          : "Bot stopped. All open orders cancelled.",
+      );
     } catch (e) {
       setResult("Kill request failed — check the backend and your exchange manually.");
     } finally {
@@ -37,6 +41,7 @@ export default function KillSwitchPage() {
         <h1 className="text-2xl font-semibold text-white">Kill Switch</h1>
         <p className="mt-1 text-sm text-muted">
           Emergency stop. Halts the bot immediately and cancels every open order on Binance.
+          It does not sell BTC the bot already holds.
         </p>
       </header>
 
@@ -71,7 +76,7 @@ export default function KillSwitchPage() {
         ) : (
           <div className="space-y-4">
             <p className="text-sm font-medium text-loss">
-              Are you sure? This cancels all open orders.
+              Are you sure? This cancels all open orders. It does not sell held BTC.
             </p>
             <div className="flex justify-center gap-3">
               <button

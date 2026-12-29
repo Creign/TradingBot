@@ -85,11 +85,15 @@ Lifecycle control. State machine lives in `services/bot_engine.py`.
 ```
 - `start` fetches the opening balance (circuit-breaker baseline) and runs the
   strategy loop immediately, then every 15 min.
+- `start` first restores a saved open position and checks it against the BTC on
+  the account. It returns **409** if that check fails, or if
+  `BINANCE_TESTNET=false` without `ALLOW_LIVE_TRADING=true`.
+- `pause` opens nothing new; an open position keeps its exit checks.
 - `resume` lifts a manual pause but **not** a circuit-breaker pause.
 
 ### `POST /bot/kill` — emergency stop
-Cancels all open Binance orders, clears the position, stops the bot. Returns a
-BotStatus.
+Stops the bot and cancels all open Binance orders. It does not sell: BTC still
+held stays in `open_position` and is named in `last_error`. Returns a BotStatus.
 
 ### `POST /bot/reset-circuit-breaker`
 Clears the circuit-breaker flag and resumes. Investigate the root cause first;

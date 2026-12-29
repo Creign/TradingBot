@@ -19,7 +19,7 @@ Make sure the following are installed before you begin.
 
 > **Binance Testnet account required.**  
 > Register at [testnet.binance.vision](https://testnet.binance.vision), log in with GitHub, then click **Generate HMAC_SHA256 Key** to get your API key and secret.  
-> The bot will only ever connect to the testnet until you explicitly change `BINANCE_TESTNET=false` in `.env`.
+> The bot will only ever connect to the testnet unless `.env` sets both `BINANCE_TESTNET=false` and `ALLOW_LIVE_TRADING=true`. With only the first, it refuses to start.
 
 ---
 

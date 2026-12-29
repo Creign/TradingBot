@@ -21,6 +21,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import get_settings
 from app.core.logging import setup_logging
 from app.core.scheduler import get_scheduler
+from app.services import bot_engine
 from app.services.binance_client import close_client
 
 from app.api.routes import auth, bot, strategy, trades, performance, alerts, backtest, market
@@ -43,6 +44,12 @@ async def lifespan(app: FastAPI):
     scheduler = get_scheduler()
     scheduler.start()
     logger.info("Scheduler started")
+
+    # So /bot/status shows BTC still held from before a restart.
+    try:
+        await bot_engine.load_saved_position()
+    except Exception as exc:   # noqa: BLE001 — the API must still come up without a DB
+        logger.error("Could not read the saved position: %s", exc)
 
     yield
 

@@ -126,5 +126,5 @@ going live:
 3. You've watched the circuit breaker, kill switch, and alerts all work.
 4. You start with a **small** amount of real capital you can afford to lose.
 
-Flipping to live is a one-line change in `.env` — treat it with the gravity it
-deserves.
+Going live takes two lines in `.env`: `BINANCE_TESTNET=false` and
+`ALLOW_LIVE_TRADING=true`. With only the first, the bot refuses to start.

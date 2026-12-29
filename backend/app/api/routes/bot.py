@@ -73,14 +73,18 @@ async def send_bot_command(payload: BotCommandRequest) -> BotStatus:
 
     start  → begin the 15-min strategy loop (fetches opening balance first)
     stop   → remove scheduled job cleanly
-    pause  → skip signal processing; job keeps running
+             409 if it isn't safe to start (real money, or a position that can't be checked)
+    pause  → open nothing new; an open position keeps its exit checks
     resume → lift manual pause (circuit-breaker pause requires a separate reset)
     """
     cmd = payload.command
     logger.info("Bot command received: %s", cmd)
 
     if cmd == BotCommand.START:
-        status_dict = await bot_engine.start()
+        try:
+            status_dict = await bot_engine.start()
+        except bot_engine.StartRefused as exc:
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc))
     elif cmd == BotCommand.STOP:
         status_dict = await bot_engine.stop()
     elif cmd == BotCommand.PAUSE:
@@ -103,9 +107,10 @@ async def kill_switch() -> BotStatus:
     """
     The big red button.
 
-    Cancels every open order on Binance for the configured symbol, clears
-    in-memory position state, then stops the scheduler job.  Safe to call
-    even when the bot is already stopped.
+    Stops the scheduler job, then cancels every open order on Binance for the
+    configured symbol.  It does not sell: BTC still held stays in
+    `open_position`, and `last_error` says so.  Safe to call even when the
+    bot is already stopped.
     """
     logger.warning("Kill switch endpoint called")
     status_dict = await bot_engine.kill()
@@ -125,8 +130,4 @@ async def reset_circuit_breaker() -> BotStatus:
     loss from earlier in the day is NOT erased — the bot will re-trip
     immediately if the account is still down ≥2%.
     """
-    from app.services.bot_engine import _state, BotState
-    _state.circuit_breaker_active = False
-    _state.state = BotState.RUNNING
-    logger.warning("Circuit breaker manually reset — bot resuming")
-    return BotStatus(**bot_engine.get_status())
+    return BotStatus(**bot_engine.reset_circuit_breaker())

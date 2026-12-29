@@ -2,7 +2,8 @@ from __future__ import annotations
 """
 Trade repository — all database reads/writes for trades and positions.
 
-This is the single place that touches the `trades` and `positions` tables.
+This is the single place that touches the `trades` and `positions` tables
+(and the daily opening balance in `account_snapshots`).
 The bot engine calls these functions when it opens/closes a position, and
 the /trades route calls the read functions.  Keeping DB access here (not in
 the engine or routes) means:
@@ -22,6 +23,7 @@ from typing import List, Optional, Tuple
 from sqlalchemy import select, func, delete
 
 from app.db.session import get_db
+from app.models.account import AccountSnapshot
 from app.models.trade import Trade
 from app.models.position import Position
 
@@ -65,17 +67,18 @@ async def create_trade(
 async def close_trade(
     *,
     trade_id: int,
-    exit_price: float,
+    exit_price: Optional[float],
     exit_time: datetime,
-    pnl_usdt: float,
-    pnl_pct: float,
+    pnl_usdt: Optional[float],
+    pnl_pct: Optional[float],
     exit_reason: str,
 ) -> bool:
     """
     Fill in the exit columns on an existing open trade.
 
     Returns True if the trade was found and updated, False otherwise.
-    Called by the bot engine after a SELL fill.
+    Called by the bot engine after a SELL fill.  Price and P&L are None when
+    the position was sold outside the bot, so they are unknown.
     """
     async with get_db() as session:
         trade = await session.get(Trade, trade_id)
@@ -90,8 +93,8 @@ async def close_trade(
         trade.exit_reason = exit_reason
         trade.status      = "closed"
         logger.info(
-            "Trade row closed: id=%d exit=%.2f pnl=%.4f (%.2f%%) reason=%s",
-            trade_id, exit_price, pnl_usdt, pnl_pct * 100, exit_reason,
+            "Trade row closed: id=%d exit=%s pnl=%s reason=%s",
+            trade_id, exit_price, pnl_usdt, exit_reason,
         )
         return True
 
@@ -158,6 +161,35 @@ async def delete_position(symbol: str) -> None:
     async with get_db() as session:
         await session.execute(delete(Position).where(Position.symbol == symbol))
         logger.info("Position row deleted: %s", symbol)
+
+
+# ── Opening balance ───────────────────────────────────────────────────────────
+
+async def opening_balance(day_start: datetime, now: datetime, balance: dict) -> float:
+    """
+    Return the day's opening balance: its first account snapshot.
+
+    If the day has none yet, `balance` (from market_data) becomes it.
+    """
+    async with get_db() as session:
+        first = (await session.execute(
+            select(AccountSnapshot.total_usdt)
+            .where(AccountSnapshot.timestamp >= day_start)
+            .order_by(AccountSnapshot.timestamp.asc())
+            .limit(1)
+        )).scalar_one_or_none()
+        if first is not None:
+            return first
+        session.add(AccountSnapshot(
+            timestamp=now,
+            total_usdt=balance["portfolio_value_usdt"],
+            free_usdt=balance["free_usdt"],
+            locked_usdt=balance["locked_usdt"],
+            btc_held=balance["total_btc"],
+            btc_value_usdt=balance["total_btc"] * balance["btc_price"],
+            source="scheduler",
+        ))
+        return balance["portfolio_value_usdt"]
 
 
 # ── Reads ─────────────────────────────────────────────────────────────────────

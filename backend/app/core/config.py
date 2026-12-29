@@ -43,6 +43,9 @@ class Settings(BaseSettings):
     # When True the bot connects to testnet.binance.vision — NEVER set
     # this to False until the strategy has been validated on testnet.
     binance_testnet: bool = True
+    # Second switch for real money: with binance_testnet=False the bot still
+    # refuses to start unless this is True as well.
+    allow_live_trading: bool = False
 
     # ── Telegram ─────────────────────────────────────────────────────────
     telegram_bot_token: str = ""
