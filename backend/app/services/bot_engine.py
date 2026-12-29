@@ -6,9 +6,9 @@ This is the orchestrator.  Every 15 minutes APScheduler calls `run_cycle()`,
 which:
 
   1. Fetches the latest candles from Binance.
-  2. Runs the strategy to get a signal.
-  3. If the signal is actionable, runs all risk gates.
-  4. If all risk gates pass, opens or closes positions via the executor.
+  2. Checks the exits (mean revert, stop-loss) of an open position.
+  3. Runs the entry strategy, if one is active, to get a signal.
+  4. If the signal is actionable and all risk gates pass, opens a position.
   5. Updates in-memory state so the /bot/status endpoint always has
      fresh data.
 
@@ -17,6 +17,9 @@ always instant.  Trades and the open position are also saved to PostgreSQL,
 and start() restores the position from there after checking it on Binance.
 
 The bot trades spot, so it is long only: SHORT signals are ignored.
+
+No entry strategy is active (TR9): the bot opens nothing, and only manages a
+position that is already saved.
 
 Lifecycle
 ---------
@@ -37,7 +40,7 @@ from app.core.config import get_settings
 from app.core.settings import StrategyDefaults, SchedulerDefaults
 from app.core.scheduler import get_scheduler
 from app.strategies.bollinger_bands import strategy as bb_strategy
-from app.strategies.base_strategy import SignalDirection
+from app.strategies.base_strategy import BaseStrategy, SignalDirection
 from app.services import market_data
 from app.services.trade_executor import (
     place_market_buy,
@@ -62,6 +65,11 @@ logger = logging.getLogger(__name__)
 
 _SCHEDULER_JOB_ID = "bot_strategy_cycle"
 _DAILY_SUMMARY_JOB_ID = "bot_daily_summary"
+
+# The strategy that may open trades.  None since the 15-minute Bollinger rule was
+# retired: it loses money after costs (docs/tr1/REPORT.md).  bb_strategy below
+# only decides the exits of a position that is already open.
+entry_strategy: Optional[BaseStrategy] = None
 
 
 # ── State ─────────────────────────────────────────────────────────────────────
@@ -133,6 +141,18 @@ _state = EngineState()
 
 # ── Public API (called by the /bot route) ─────────────────────────────────────
 
+def strategy_status() -> dict:
+    """Which strategy may open trades, by name and in words."""
+    if entry_strategy is None:
+        return {
+            "active_strategy": None,
+            "strategy_message": "No active strategy: the bot opens no new trades. "
+                                "A position that is already open keeps its exits and stop-loss.",
+        }
+    return {"active_strategy": entry_strategy.name,
+            "strategy_message": f"Active strategy: {entry_strategy.name}"}
+
+
 def get_status() -> dict:
     """Return a JSON-serialisable snapshot of the current engine state."""
     uptime = None
@@ -147,6 +167,7 @@ def get_status() -> dict:
         "last_error": _state.last_error,
         "last_cycle_time": _state.last_cycle_time.isoformat() if _state.last_cycle_time else None,
         "open_position": _open_position_dict(),
+        **strategy_status(),
     }
 
 
@@ -197,7 +218,8 @@ async def start() -> dict:
         id=_SCHEDULER_JOB_ID,
         next_run_time=datetime.now(timezone.utc),   # Run immediately on start
     )
-    logger.info("Bot started. Strategy loop every %d min.", SchedulerDefaults.STRATEGY_INTERVAL_MINUTES)
+    logger.info("Bot started. Loop every %d min. %s",
+                SchedulerDefaults.STRATEGY_INTERVAL_MINUTES, strategy_status()["strategy_message"])
 
     # Schedule the once-a-day Telegram P&L summary (UTC).
     if scheduler.get_job(_DAILY_SUMMARY_JOB_ID):
@@ -456,7 +478,7 @@ async def _execute_cycle(cycle_num: int) -> None:
     0. Finish what an earlier cycle could not: unknown orders, unsaved rows.
     1. Fetch candles + current price.
     2. Check exit conditions on any open position (also while paused).
-    3. If running, not paused: run strategy to get a signal.
+    3. If running, not paused, and a strategy is active: run it to get a signal.
     4. If actionable, run risk gates.
     5. If approved, open the position.
     """
@@ -489,7 +511,10 @@ async def _execute_cycle(cycle_num: int) -> None:
         return
 
     # ── 3. Generate signal ────────────────────────────────────────────────────
-    signal = bb_strategy.generate_signal(candles)
+    if entry_strategy is None:
+        logger.info("Cycle %d: price=%.2f, no active strategy, nothing to open", cycle_num, current_price)
+        return
+    signal = entry_strategy.generate_signal(candles)
     logger.info(
         "Cycle %d: price=%.2f signal=%s reason=%s",
         cycle_num, current_price, signal.direction.value, signal.reason,

@@ -3,16 +3,17 @@ from typing import Optional, List
 """
 /strategy — Read, update, and preview strategy parameters.
 
-Exposes the Bollinger Band configuration so the user can tune it from the
-frontend without touching code.  Changes take effect on the next scheduler
-cycle.  A /preview endpoint lets the user see what signal the current
-parameters would produce right now, before committing to a change.
+Exposes the configuration of the retired Bollinger Band rule.  No strategy is
+active, so the bot never enters on it; its stop-loss still guards a position
+that is already open.  A /preview endpoint shows what signal the rule would
+give right now, for research only.
 """
 
 import logging
 from fastapi import APIRouter, HTTPException, status
 from pydantic import BaseModel, Field
 from app.core.settings import StrategyDefaults
+from app.services import bot_engine
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/strategy", tags=["strategy"])
@@ -32,6 +33,12 @@ class StrategyConfig(BaseModel):
     stop_loss_pct: float = Field(StrategyDefaults.STOP_LOSS_PCT, ge=0.001, le=0.10, description="Hard stop-loss as a decimal, e.g. 0.015 = 1.5%")
 
 
+class StrategyInfo(StrategyConfig):
+    """The parameters, plus whether any strategy may open trades."""
+    active_strategy: Optional[str] = None
+    strategy_message: str
+
+
 class SignalPreview(BaseModel):
     """What signal the strategy would fire right now with the given parameters."""
     direction: str
@@ -44,46 +51,45 @@ class SignalPreview(BaseModel):
 
 @router.get(
     "/",
-    response_model=StrategyConfig,
-    summary="Get current strategy parameters",
+    response_model=StrategyInfo,
+    summary="Get the strategy parameters and which strategy is active",
 )
-async def get_strategy() -> StrategyConfig:
-    """Return the active Bollinger Band configuration."""
-    return _get_active_config()
+async def get_strategy() -> StrategyInfo:
+    """Return the Bollinger Band configuration and whether any strategy is active."""
+    return _info(_get_active_config())
 
 
 @router.put(
     "/",
-    response_model=StrategyConfig,
+    response_model=StrategyInfo,
     status_code=status.HTTP_200_OK,
     summary="Update strategy parameters",
 )
-async def update_strategy(config: StrategyConfig) -> StrategyConfig:
+async def update_strategy(config: StrategyConfig) -> StrategyInfo:
     """
-    Persist updated strategy parameters.
+    Persist updated parameters.  This does not activate a strategy.
 
-    The running bot picks them up on the next 15-minute cycle — no restart needed.
-    The live strategy singleton is rebuilt immediately with the new parameters.
+    A running bot uses the new stop-loss for an open position from the next
+    15-minute cycle — no restart needed.
     """
     global _active_config
     _active_config = config
     _rebuild_strategy(config)
     logger.info("Strategy config updated: %s", config.model_dump())
-    return config
+    return _info(config)
 
 
 @router.get(
     "/preview",
     response_model=SignalPreview,
-    summary="Preview what signal the current strategy would fire right now",
+    summary="Preview what signal the retired Bollinger rule would give right now",
 )
 async def preview_signal() -> SignalPreview:
     """
     Fetch the latest candles from Binance and run the strategy engine,
     returning the signal without placing any order.
 
-    Useful for testing parameter changes on the Strategy Config page
-    before saving them.
+    For research only: the bot does not act on it.
     """
     from app.services.market_data import get_candles
     from app.strategies.bollinger_bands import strategy as live_strategy
@@ -108,6 +114,10 @@ async def preview_signal() -> SignalPreview:
 
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
+
+def _info(config: StrategyConfig) -> StrategyInfo:
+    return StrategyInfo(**config.model_dump(), **bot_engine.strategy_status())
+
 
 def _get_active_config() -> StrategyConfig:
     global _active_config

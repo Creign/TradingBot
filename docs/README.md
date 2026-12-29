@@ -1,6 +1,6 @@
 # TradingBot — Installation & Setup Guide
 
-Personal automated trading bot for Binance BTCUSDT using a Bollinger Band mean-reversion strategy.
+Personal automated trading bot for Binance BTCUSDT using a Bollinger Band mean-reversion strategy. **That strategy is retired and no strategy is active:** the bot opens no new trades (see [STRATEGY.md](STRATEGY.md)).
 Backend: FastAPI · Database: PostgreSQL · Frontend: Next.js 14
 
 ---

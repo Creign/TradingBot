@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import useSWR from "swr";
 import { api, fetcher } from "@/lib/api";
-import type { StrategyConfig, SignalPreview } from "@/types";
+import type { StrategyConfig, StrategyInfo, SignalPreview } from "@/types";
 import { Card } from "@/components/ui/Card";
 import { NumberField } from "@/components/forms/NumberField";
 
@@ -15,7 +15,7 @@ const SIGNAL_TONE: Record<string, string> = {
 
 export default function StrategyPage() {
   // Load current config from the backend.
-  const { data, error, mutate } = useSWR<StrategyConfig>("/strategy/", fetcher);
+  const { data, error, mutate } = useSWR<StrategyInfo>("/strategy/", fetcher);
 
   // Local editable copy of the form.
   const [form, setForm] = useState<StrategyConfig | null>(null);
@@ -80,11 +80,18 @@ export default function StrategyPage() {
       <header>
         <h1 className="text-2xl font-semibold text-white">Strategy</h1>
         <p className="mt-1 text-sm text-muted">
-          Tune the Bollinger Band parameters. Changes apply on the next bot cycle.
+          The 15-minute Bollinger rule is retired: it loses money after costs. Of the settings
+          below, only the stop-loss still matters, for a position that is already open.
         </p>
       </header>
 
-      <Card title="Bollinger Band Parameters">
+      {data && !data.active_strategy && (
+        <p className="rounded-md border border-yellow-500/30 bg-yellow-500/10 p-3 text-sm text-yellow-400">
+          {data.strategy_message}
+        </p>
+      )}
+
+      <Card title="Bollinger Band Parameters (retired rule)">
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           <NumberField
             label="BB Period"
@@ -148,9 +155,9 @@ export default function StrategyPage() {
         </div>
       </Card>
 
-      <Card title="Live Signal Preview">
+      <Card title="Signal Preview (research only)">
         <p className="mb-4 text-sm text-muted">
-          Run the strategy against current market data without placing an order.
+          What the retired rule would say about current market data. The bot does not act on it.
         </p>
         <button
           onClick={runPreview}

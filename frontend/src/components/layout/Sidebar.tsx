@@ -24,7 +24,7 @@ export function Sidebar() {
         <h1 className="text-lg font-bold tracking-tight text-white">
           Trading<span className="text-accent">Bot</span>
         </h1>
-        <p className="mt-0.5 text-xs text-muted">BTCUSDT · Mean Reversion</p>
+        <p className="mt-0.5 text-xs text-muted">BTCUSDT</p>
       </div>
 
       <nav className="space-y-1">

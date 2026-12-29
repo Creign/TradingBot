@@ -26,12 +26,16 @@ import app.models.trade        # noqa: F401
 import app.risk.news_blackout as news
 import app.services.binance_client as binance_client
 import app.services.bot_engine as engine
+from app.api.routes import bot as bot_route
+from app.api.routes import strategy as strategy_route
 from app.core.scheduler import get_scheduler
 from app.db.base import Base
 from app.services import market_data, trade_executor
 from app.services import trade_repository as repo
 from app.services.bot_engine import BotState, EngineState
 from app.strategies.base_strategy import Signal, SignalDirection
+
+SHIPPED_ENTRY_STRATEGY = engine.entry_strategy   # what the bot really runs with
 
 
 def api_error(code, msg="error", status=400):
@@ -154,6 +158,8 @@ async def ex(monkeypatch):
         await conn.run_sync(Base.metadata.create_all)
 
     monkeypatch.setattr(engine, "_state", EngineState())
+    # No strategy is active in the shipped bot; the buying code is still tested with the old one.
+    monkeypatch.setattr(engine, "entry_strategy", engine.bb_strategy)
     signal(monkeypatch, SignalDirection.NEUTRAL)
     yield fake
     get_scheduler().remove_all_jobs()
@@ -574,3 +580,87 @@ async def test_status_shows_a_saved_position_before_the_bot_is_started(ex, monke
     async with main.lifespan(main.app):
         assert engine.get_status()["open_position"] is not None
         assert engine.get_status()["state"] == "stopped"
+
+
+# ── TR9. No active strategy: nothing opens, a saved position is still managed ─
+
+@pytest.fixture
+def shipped(ex, monkeypatch):
+    """The bot as shipped, with the old rule shouting LONG on every candle."""
+    monkeypatch.setattr(engine, "entry_strategy", SHIPPED_ENTRY_STRATEGY)
+    signal(monkeypatch, SignalDirection.LONG)
+    return ex
+
+
+async def save_position(ex):
+    ex.btc = Decimal("0.01")
+    trade_id = await repo.create_trade(symbol="BTCUSDT", side="BUY", entry_price=100_000.0, quantity=0.01,
+                                       entry_time=datetime.now(timezone.utc), binance_order_id="1")
+    await repo.upsert_position(symbol="BTCUSDT", side="BUY", entry_price=100_000.0, quantity=0.01,
+                               entry_time=datetime.now(timezone.utc), trade_id=trade_id)
+
+
+async def test_no_strategy_is_active_in_the_shipped_bot():
+    assert SHIPPED_ENTRY_STRATEGY is None
+
+
+@pytest.mark.parametrize("live", [False, True])
+async def test_the_retired_rule_never_buys(shipped, monkeypatch, live):
+    monkeypatch.setattr(engine, "get_settings", lambda: SimpleNamespace(
+        binance_testnet=not live, allow_live_trading=live))
+    await engine.start()
+    await engine.run_cycle()
+    engine.pause()
+    engine.resume()
+    await engine.run_cycle()
+    engine.reset_circuit_breaker()
+    await engine.run_cycle()
+    restart_process(monkeypatch)
+    await engine.start()
+    await engine.run_cycle()
+    assert engine._state.current_cycle == 1 and engine._state.last_error is None
+    assert shipped.orders == []
+    # The same signal does buy when the rule is active, so the check above means something.
+    monkeypatch.setattr(engine, "entry_strategy", engine.bb_strategy)
+    await engine.run_cycle()
+    assert shipped.sides == ["BUY"]
+
+
+async def test_changing_the_old_rules_settings_does_not_activate_it(shipped, monkeypatch):
+    for name in ("period", "num_std", "volume_ma_period", "stop_loss_pct"):
+        monkeypatch.setattr(engine.bb_strategy, name, getattr(engine.bb_strategy, name))
+    monkeypatch.setattr(strategy_route, "_active_config", None)
+    await strategy_route.update_strategy(strategy_route.StrategyConfig(bb_std_dev=0.5))
+    await engine.start()
+    await engine.run_cycle()
+    assert shipped.orders == []
+
+
+@pytest.mark.parametrize("price,reason", [(98_000.0, "stop_loss"), (100_500.0, "mean_revert")])
+@pytest.mark.parametrize("paused", [False, True])
+async def test_a_saved_position_still_gets_its_exits_and_is_not_replaced(shipped, price, reason, paused):
+    await save_position(shipped)
+    shipped.price = 99_500.0
+    status = await engine.start()
+    await engine.run_cycle()
+    assert status["open_position"]["quantity"] == 0.01 and shipped.orders == []   # held, no exit due
+    if paused:
+        engine.pause()
+    shipped.price = price
+    await engine.run_cycle()
+    await engine.run_cycle()
+    assert shipped.sides == ["SELL"]
+    trade = await last_trade()
+    assert (trade.status, trade.exit_reason) == ("closed", reason)
+    assert await repo.list_open_positions() == []
+
+
+async def test_the_api_says_no_strategy_is_active(shipped):
+    for reply in (await bot_route.get_bot_status(), await strategy_route.get_strategy()):
+        assert reply.active_strategy is None
+        assert reply.strategy_message.startswith("No active strategy")
+
+
+async def test_the_api_names_an_active_strategy(ex):
+    reply = await bot_route.get_bot_status()
+    assert reply.active_strategy == "bollinger_bands" and "bollinger_bands" in reply.strategy_message

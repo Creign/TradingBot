@@ -73,7 +73,9 @@ Lifecycle control. State machine lives in `services/bot_engine.py`.
   "open_position": {
     "symbol": "BTCUSDT", "side": "BUY", "entry_price": 65000.0,
     "quantity": 0.001, "entry_time": "…", "order_id": "123"
-  }
+  },
+  "active_strategy": null,       // null = the bot opens no new trades
+  "strategy_message": "No active strategy: the bot opens no new trades. …"
 }
 ```
 
@@ -84,7 +86,8 @@ Lifecycle control. State machine lives in `services/bot_engine.py`.
 // response: a BotStatus object (as above)
 ```
 - `start` fetches the opening balance (circuit-breaker baseline) and runs the
-  strategy loop immediately, then every 15 min.
+  loop immediately, then every 15 min. No strategy is active, so the loop only
+  checks the exits of a position that is already open.
 - `start` first restores a saved open position and checks it against the BTC on
   the account. It returns **409** if that check fails, or if
   `BINANCE_TESTNET=false` without `ALLOW_LIVE_TRADING=true`.
@@ -108,17 +111,20 @@ if the account is still down ≥ 2% it re-trips. Returns a BotStatus.
 {
   "symbol": "BTCUSDT", "timeframe": "15m",
   "bb_period": 20, "bb_std_dev": 2.0,
-  "volume_ma_period": 30, "stop_loss_pct": 0.015
+  "volume_ma_period": 30, "stop_loss_pct": 0.015,
+  "active_strategy": null,
+  "strategy_message": "No active strategy: the bot opens no new trades. …"
 }
 ```
+These are the settings of the retired Bollinger rule. Only `stop_loss_pct` still
+matters, for a position that is already open.
 
 ### `PUT /strategy/` — update parameters
-Body = a full StrategyConfig (same shape as above). Takes effect on the next
-cycle; the live strategy singleton is rebuilt immediately. Returns the saved
-config.
+Body = the six settings above. A new stop-loss applies to an open position from
+the next cycle. It does not activate a strategy. Returns the same shape as `GET`.
 
-### `GET /strategy/preview` — dry-run the current strategy
-Runs the strategy against current Binance data **without placing an order**.
+### `GET /strategy/preview` — dry-run the retired rule
+Runs it against current Binance data, for research only. The bot does not act on it.
 ```json
 {
   "direction": "long",            // long | short | neutral

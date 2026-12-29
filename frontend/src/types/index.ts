@@ -20,6 +20,8 @@ export interface BotStatus {
   last_error?: string | null;
   last_cycle_time?: string | null;
   open_position?: OpenPositionInfo | null;
+  active_strategy: string | null;
+  strategy_message: string;
 }
 
 export interface Ticker {
@@ -92,6 +94,11 @@ export interface StrategyConfig {
   bb_std_dev: number;
   volume_ma_period: number;
   stop_loss_pct: number;
+}
+
+export interface StrategyInfo extends StrategyConfig {
+  active_strategy: string | null;
+  strategy_message: string;
 }
 
 export interface SignalPreview {

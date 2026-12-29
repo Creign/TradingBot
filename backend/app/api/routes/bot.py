@@ -48,6 +48,8 @@ class BotStatus(BaseModel):
     last_error: Optional[str] = None
     last_cycle_time: Optional[str] = None
     open_position: Optional[OpenPositionInfo] = None
+    active_strategy: Optional[str] = None      # null = the bot opens no new trades
+    strategy_message: str
 
 
 # ── Endpoints ────────────────────────────────────────────────────────────────
@@ -71,7 +73,8 @@ async def send_bot_command(payload: BotCommandRequest) -> BotStatus:
     """
     Transition the bot to a new state.
 
-    start  → begin the 15-min strategy loop (fetches opening balance first)
+    start  → begin the 15-min loop (fetches opening balance first); with no
+             active strategy it only manages a position that is already open
     stop   → remove scheduled job cleanly
              409 if it isn't safe to start (real money, or a position that can't be checked)
     pause  → open nothing new; an open position keeps its exit checks

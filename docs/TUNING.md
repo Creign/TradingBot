@@ -1,5 +1,7 @@
 # Tuning Guide
 
+> **No strategy is active (2026-12-30).** The rule this guide tunes is retired, see [STRATEGY.md](STRATEGY.md).
+
 How to evaluate the bot's performance and adjust its parameters over time.
 Trading systems decay — a setting that worked last month may not work this
 month as market regimes shift. Review regularly.

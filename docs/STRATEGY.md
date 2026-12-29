@@ -1,5 +1,9 @@
 # Trading Strategy — Bollinger Band Mean Reversion
 
+> **Retired (2026-12-30).** This 15-minute rule loses money after costs ([TR1 report](tr1/REPORT.md)), so the bot no
+> longer opens trades with it and no other strategy is active. A position that is already open keeps its exits and
+> stop-loss. The code stays for the backtests.
+
 This document explains the strategy the bot trades, the formulas behind it,
 and the exact entry/exit rules as implemented in code.
 

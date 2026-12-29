@@ -2,7 +2,7 @@
 
 ## What this project is
 A personal automated trading bot system for Binance (BTCUSDT).
-Mean reversion strategy using Bollinger Bands on 15-minute candles.
+Mean reversion strategy using Bollinger Bands on 15-minute candles: **retired, no strategy is active (TR9)**.
 Built for local development, structured for easy VPS migration.
 
 ---
@@ -318,6 +318,7 @@ The machine runs **Python 3.9**. All code must use `Optional[X]` from `typing` i
 ## Bot engine notes
 
 - `services/bot_engine.py` — module-level `_state: EngineState` holds all mutable state; status endpoint reads it directly (no DB round-trip).
+- **TR9 (2026-12-30): the 15-minute Bollinger rule is retired and no strategy is active.** `bot_engine.entry_strategy` is `None`, so nothing new opens; `bb_strategy` only decides the exits of a saved position and stays for the backtests. `/bot/status` and `/strategy/` return `active_strategy` and `strategy_message`. Don't assign a strategy until one has passed its test and the boss approves it.
 - **TR7 (2026-12-30) safety rules**, tested in `tests/unit/test_engine_safety.py` against a fake exchange; open choices in `docs/tr7/OPTIONS.md`:
   - Long only: SHORT signals are ignored.
   - `start()` raises `StartRefused` (HTTP 409) for real money without `ALLOW_LIVE_TRADING=true`, or when a saved position can't be checked against the account's BTC.

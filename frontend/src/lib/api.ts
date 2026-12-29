@@ -3,7 +3,7 @@
 
 import type {
   BotStatus, Ticker, PerformanceSummary, DailyPnL,
-  OpenPositionRecord, BollingerSnapshot, StrategyConfig, SignalPreview,
+  OpenPositionRecord, BollingerSnapshot, StrategyConfig, StrategyInfo, SignalPreview,
   TradeListResponse, BacktestRequest, BacktestResult, Candle,
 } from "@/types";
 
@@ -49,9 +49,9 @@ export const api = {
 
   openPositions: () => request<OpenPositionRecord[]>("/trades/open"),
 
-  getStrategy: () => request<StrategyConfig>("/strategy/"),
+  getStrategy: () => request<StrategyInfo>("/strategy/"),
   updateStrategy: (config: StrategyConfig) =>
-    request<StrategyConfig>("/strategy/", {
+    request<StrategyInfo>("/strategy/", {
       method: "PUT",
       body: JSON.stringify(config),
     }),

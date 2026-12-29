@@ -110,6 +110,12 @@ export function BotControl() {
         </div>
       </div>
 
+      {data && !data.active_strategy && (
+        <p className="mt-4 rounded-md border border-yellow-500/30 bg-yellow-500/10 p-3 text-sm text-yellow-400">
+          {data.strategy_message}
+        </p>
+      )}
+
       {data?.last_error && (
         <p className="mt-3 truncate text-xs text-loss" title={data.last_error}>
           Last error: {data.last_error}
