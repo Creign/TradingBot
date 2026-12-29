@@ -1,0 +1,631 @@
+{
+ "answers": {
+  "100-day average": {
+   "trades": 45,
+   "shifted_calendars_as_good_pct": 7.97,
+   "beats holding": {
+    "answer": "no",
+    "met_on_btc": false,
+    "conditions": {
+     "timing beats luck": false,
+     "at least 30 trades": true,
+     "also met on ETH": true
+    }
+   },
+   "beats split": {
+    "answer": "no",
+    "met_on_btc": false,
+    "conditions": {
+     "timing beats luck": false,
+     "at least 30 trades": true,
+     "also met on ETH": false
+    }
+   },
+   "tr5_mark_met_for_information": false
+  },
+  "B": {
+   "trades": 18,
+   "shifted_calendars_as_good_pct": 29.84,
+   "beats holding": {
+    "answer": "no",
+    "met_on_btc": false,
+    "conditions": {
+     "timing beats luck": false,
+     "at least 30 trades": false,
+     "also met on ETH": true
+    }
+   },
+   "beats split": {
+    "answer": "no",
+    "met_on_btc": false,
+    "conditions": {
+     "timing beats luck": false,
+     "at least 30 trades": false,
+     "also met on ETH": false
+    }
+   },
+   "tr5_mark_met_for_information": false
+  },
+  "C": {
+   "trades": 391,
+   "shifted_calendars_as_good_pct": 0.66,
+   "beats holding": {
+    "answer": "no",
+    "met_on_btc": false,
+    "conditions": {
+     "timing beats luck": true,
+     "at least 30 trades": true,
+     "also met on ETH": true,
+     "also met on 2013-2014 alone": false
+    }
+   },
+   "beats split": {
+    "answer": "not enough evidence",
+    "met_on_btc": true,
+    "conditions": {
+     "timing beats luck": true,
+     "at least 30 trades": true,
+     "also met on ETH": false,
+     "also met on 2013-2014 alone": true
+    }
+   },
+   "tr5_mark_met_for_information": false
+  }
+ },
+ "BTC": {
+  "first": "2013-01-01",
+  "last": "2017-07-31",
+  "days": 1670,
+  "results": {
+   "primary": {
+    "Holding": {
+     "end_value": 2151783.55,
+     "return_pct": 21417.84,
+     "max_drawdown_pct": 84.86,
+     "average_share_pct": 100.0,
+     "trades": 1,
+     "trades_per_year": 0.2
+    },
+    "A": {
+     "end_value": 757639.37,
+     "return_pct": 7476.39,
+     "max_drawdown_pct": 67.14,
+     "average_share_pct": 57.34,
+     "trades": 5,
+     "trades_per_year": 1.1
+    },
+    "100-day average": {
+     "end_value": 2133740.84,
+     "return_pct": 21237.41,
+     "max_drawdown_pct": 70.27,
+     "average_share_pct": 62.69,
+     "trades": 45,
+     "trades_per_year": 9.8
+    },
+    "B": {
+     "end_value": 298773.18,
+     "return_pct": 2887.73,
+     "max_drawdown_pct": 67.45,
+     "average_share_pct": 55.59,
+     "trades": 18,
+     "trades_per_year": 3.9
+    },
+    "C": {
+     "end_value": 251861.12,
+     "return_pct": 2418.61,
+     "max_drawdown_pct": 29.81,
+     "average_share_pct": 21.62,
+     "trades": 391,
+     "trades_per_year": 85.5
+    },
+    "split matching 100-day average": {
+     "end_value": 917673.88,
+     "return_pct": 9076.74,
+     "max_drawdown_pct": 67.98,
+     "average_share_pct": 62.69,
+     "trades": 5,
+     "trades_per_year": 1.1
+    },
+    "split matching B": {
+     "end_value": 708378.3,
+     "return_pct": 6983.78,
+     "max_drawdown_pct": 66.83,
+     "average_share_pct": 55.59,
+     "trades": 5,
+     "trades_per_year": 1.1
+    },
+    "split matching C": {
+     "end_value": 107616.23,
+     "return_pct": 976.16,
+     "max_drawdown_pct": 50.46,
+     "average_share_pct": 21.62,
+     "trades": 5,
+     "trades_per_year": 1.1
+    }
+   },
+   "stress": {
+    "Holding": {
+     "end_value": 2135491.89,
+     "return_pct": 21254.92,
+     "max_drawdown_pct": 84.86,
+     "average_share_pct": 100.0,
+     "trades": 1,
+     "trades_per_year": 0.2
+    },
+    "A": {
+     "end_value": 749727.44,
+     "return_pct": 7397.27,
+     "max_drawdown_pct": 67.13,
+     "average_share_pct": 57.35,
+     "trades": 5,
+     "trades_per_year": 1.1
+    },
+    "100-day average": {
+     "end_value": 1791540.24,
+     "return_pct": 17815.4,
+     "max_drawdown_pct": 70.27,
+     "average_share_pct": 62.69,
+     "trades": 45,
+     "trades_per_year": 9.8
+    },
+    "B": {
+     "end_value": 292456.15,
+     "return_pct": 2824.56,
+     "max_drawdown_pct": 67.48,
+     "average_share_pct": 55.58,
+     "trades": 18,
+     "trades_per_year": 3.9
+    },
+    "C": {
+     "end_value": 228877.4,
+     "return_pct": 2188.77,
+     "max_drawdown_pct": 30.06,
+     "average_share_pct": 21.62,
+     "trades": 391,
+     "trades_per_year": 85.5
+    },
+    "split matching 100-day average": {
+     "end_value": 907770.9,
+     "return_pct": 8977.71,
+     "max_drawdown_pct": 67.97,
+     "average_share_pct": 62.69,
+     "trades": 5,
+     "trades_per_year": 1.1
+    },
+    "split matching B": {
+     "end_value": 700695.63,
+     "return_pct": 6906.96,
+     "max_drawdown_pct": 66.81,
+     "average_share_pct": 55.58,
+     "trades": 5,
+     "trades_per_year": 1.1
+    },
+    "split matching C": {
+     "end_value": 106795.94,
+     "return_pct": 967.96,
+     "max_drawdown_pct": 50.42,
+     "average_share_pct": 21.62,
+     "trades": 5,
+     "trades_per_year": 1.1
+    }
+   }
+  }
+ },
+ "ETH": {
+  "first": "2018-08-12",
+  "last": "2019-12-31",
+  "days": 507,
+  "results": {
+   "primary": {
+    "Holding": {
+     "end_value": 4058.4,
+     "return_pct": -59.42,
+     "max_drawdown_pct": 73.65,
+     "average_share_pct": 100.0,
+     "trades": 1,
+     "trades_per_year": 0.7
+    },
+    "A": {
+     "end_value": 7000.2,
+     "return_pct": -30.0,
+     "max_drawdown_pct": 46.19,
+     "average_share_pct": 51.29,
+     "trades": 2,
+     "trades_per_year": 1.4
+    },
+    "100-day average": {
+     "end_value": 16009.63,
+     "return_pct": 60.1,
+     "max_drawdown_pct": 36.82,
+     "average_share_pct": 29.98,
+     "trades": 8,
+     "trades_per_year": 5.8
+    },
+    "B": {
+     "end_value": 8221.63,
+     "return_pct": -17.78,
+     "max_drawdown_pct": 22.05,
+     "average_share_pct": 19.6,
+     "trades": 1,
+     "trades_per_year": 0.7
+    },
+    "C": {
+     "end_value": 10925.01,
+     "return_pct": 9.25,
+     "max_drawdown_pct": 9.28,
+     "average_share_pct": 6.38,
+     "trades": 119,
+     "trades_per_year": 85.7
+    },
+    "split matching 100-day average": {
+     "end_value": 8311.37,
+     "return_pct": -16.89,
+     "max_drawdown_pct": 32.12,
+     "average_share_pct": 29.98,
+     "trades": 2,
+     "trades_per_year": 1.4
+    },
+    "split matching B": {
+     "end_value": 8921.56,
+     "return_pct": -10.78,
+     "max_drawdown_pct": 23.04,
+     "average_share_pct": 19.6,
+     "trades": 2,
+     "trades_per_year": 1.4
+    },
+    "split matching C": {
+     "end_value": 9660.8,
+     "return_pct": -3.39,
+     "max_drawdown_pct": 8.52,
+     "average_share_pct": 6.38,
+     "trades": 2,
+     "trades_per_year": 1.4
+    }
+   },
+   "stress": {
+    "Holding": {
+     "end_value": 4027.68,
+     "return_pct": -59.72,
+     "max_drawdown_pct": 73.75,
+     "average_share_pct": 100.0,
+     "trades": 1,
+     "trades_per_year": 0.7
+    },
+    "A": {
+     "end_value": 6973.85,
+     "return_pct": -30.26,
+     "max_drawdown_pct": 46.17,
+     "average_share_pct": 51.24,
+     "trades": 2,
+     "trades_per_year": 1.4
+    },
+    "100-day average": {
+     "end_value": 15530.26,
+     "return_pct": 55.3,
+     "max_drawdown_pct": 38.48,
+     "average_share_pct": 29.98,
+     "trades": 8,
+     "trades_per_year": 5.8
+    },
+    "B": {
+     "end_value": 8212.44,
+     "return_pct": -17.88,
+     "max_drawdown_pct": 22.07,
+     "average_share_pct": 19.54,
+     "trades": 1,
+     "trades_per_year": 0.7
+    },
+    "C": {
+     "end_value": 10746.38,
+     "return_pct": 7.46,
+     "max_drawdown_pct": 9.86,
+     "average_share_pct": 6.38,
+     "trades": 119,
+     "trades_per_year": 85.7
+    },
+    "split matching 100-day average": {
+     "end_value": 8291.07,
+     "return_pct": -17.09,
+     "max_drawdown_pct": 32.13,
+     "average_share_pct": 29.98,
+     "trades": 2,
+     "trades_per_year": 1.4
+    },
+    "split matching B": {
+     "end_value": 8910.94,
+     "return_pct": -10.89,
+     "max_drawdown_pct": 22.99,
+     "average_share_pct": 19.54,
+     "trades": 2,
+     "trades_per_year": 1.4
+    },
+    "split matching C": {
+     "end_value": 9656.2,
+     "return_pct": -3.44,
+     "max_drawdown_pct": 8.51,
+     "average_share_pct": 6.38,
+     "trades": 2,
+     "trades_per_year": 1.4
+    }
+   }
+  }
+ },
+ "BTC 2013-2014": {
+  "first": "2013-01-01",
+  "last": "2014-12-31",
+  "days": 730,
+  "results": {
+   "primary": {
+    "Holding": {
+     "end_value": 241865.71,
+     "return_pct": 2318.66,
+     "max_drawdown_pct": 72.52,
+     "average_share_pct": 100.0,
+     "trades": 1,
+     "trades_per_year": 0.5
+    },
+    "A": {
+     "end_value": 201950.48,
+     "return_pct": 1919.5,
+     "max_drawdown_pct": 67.14,
+     "average_share_pct": 63.1,
+     "trades": 2,
+     "trades_per_year": 1.0
+    },
+    "100-day average": {
+     "end_value": 479409.59,
+     "return_pct": 4694.1,
+     "max_drawdown_pct": 70.27,
+     "average_share_pct": 56.85,
+     "trades": 10,
+     "trades_per_year": 5.0
+    },
+    "B": {
+     "end_value": 69891.62,
+     "return_pct": 598.92,
+     "max_drawdown_pct": 59.43,
+     "average_share_pct": 56.95,
+     "trades": 6,
+     "trades_per_year": 3.0
+    },
+    "C": {
+     "end_value": 90986.21,
+     "return_pct": 809.86,
+     "max_drawdown_pct": 29.81,
+     "average_share_pct": 15.81,
+     "trades": 157,
+     "trades_per_year": 78.6
+    },
+    "split matching 100-day average": {
+     "end_value": 179121.67,
+     "return_pct": 1691.22,
+     "max_drawdown_pct": 65.61,
+     "average_share_pct": 56.85,
+     "trades": 2,
+     "trades_per_year": 1.0
+    },
+    "split matching B": {
+     "end_value": 179508.35,
+     "return_pct": 1695.08,
+     "max_drawdown_pct": 65.63,
+     "average_share_pct": 56.95,
+     "trades": 2,
+     "trades_per_year": 1.0
+    },
+    "split matching C": {
+     "end_value": 30957.72,
+     "return_pct": 209.58,
+     "max_drawdown_pct": 42.21,
+     "average_share_pct": 15.81,
+     "trades": 2,
+     "trades_per_year": 1.0
+    }
+   },
+   "stress": {
+    "Holding": {
+     "end_value": 240034.49,
+     "return_pct": 2300.34,
+     "max_drawdown_pct": 72.52,
+     "average_share_pct": 100.0,
+     "trades": 1,
+     "trades_per_year": 0.5
+    },
+    "A": {
+     "end_value": 200454.04,
+     "return_pct": 1904.54,
+     "max_drawdown_pct": 67.13,
+     "average_share_pct": 63.12,
+     "trades": 2,
+     "trades_per_year": 1.0
+    },
+    "100-day average": {
+     "end_value": 461533.72,
+     "return_pct": 4515.34,
+     "max_drawdown_pct": 70.27,
+     "average_share_pct": 56.85,
+     "trades": 10,
+     "trades_per_year": 5.0
+    },
+    "B": {
+     "end_value": 69159.93,
+     "return_pct": 591.6,
+     "max_drawdown_pct": 59.44,
+     "average_share_pct": 56.93,
+     "trades": 6,
+     "trades_per_year": 3.0
+    },
+    "C": {
+     "end_value": 88188.8,
+     "return_pct": 781.89,
+     "max_drawdown_pct": 30.06,
+     "average_share_pct": 15.81,
+     "trades": 157,
+     "trades_per_year": 78.6
+    },
+    "split matching 100-day average": {
+     "end_value": 177748.79,
+     "return_pct": 1677.49,
+     "max_drawdown_pct": 65.58,
+     "average_share_pct": 56.85,
+     "trades": 2,
+     "trades_per_year": 1.0
+    },
+    "split matching B": {
+     "end_value": 178067.14,
+     "return_pct": 1680.67,
+     "max_drawdown_pct": 65.61,
+     "average_share_pct": 56.93,
+     "trades": 2,
+     "trades_per_year": 1.0
+    },
+    "split matching C": {
+     "end_value": 30844.5,
+     "return_pct": 208.45,
+     "max_drawdown_pct": 42.19,
+     "average_share_pct": 15.81,
+     "trades": 2,
+     "trades_per_year": 1.0
+    }
+   }
+  }
+ },
+ "BTC 2015 on": {
+  "first": "2015-01-01",
+  "last": "2017-07-31",
+  "days": 940,
+  "results": {
+   "primary": {
+    "Holding": {
+     "end_value": 88752.69,
+     "return_pct": 787.53,
+     "max_drawdown_pct": 46.67,
+     "average_share_pct": 100.0,
+     "trades": 1,
+     "trades_per_year": 0.4
+    },
+    "A": {
+     "end_value": 37486.63,
+     "return_pct": 274.87,
+     "max_drawdown_pct": 26.44,
+     "average_share_pct": 52.86,
+     "trades": 3,
+     "trades_per_year": 1.2
+    },
+    "100-day average": {
+     "end_value": 44507.68,
+     "return_pct": 345.08,
+     "max_drawdown_pct": 33.38,
+     "average_share_pct": 67.23,
+     "trades": 35,
+     "trades_per_year": 13.6
+    },
+    "B": {
+     "end_value": 42972.44,
+     "return_pct": 329.72,
+     "max_drawdown_pct": 21.32,
+     "average_share_pct": 53.43,
+     "trades": 12,
+     "trades_per_year": 4.7
+    },
+    "C": {
+     "end_value": 27681.24,
+     "return_pct": 176.81,
+     "max_drawdown_pct": 15.49,
+     "average_share_pct": 26.13,
+     "trades": 234,
+     "trades_per_year": 90.9
+    },
+    "split matching 100-day average": {
+     "end_value": 50166.07,
+     "return_pct": 401.66,
+     "max_drawdown_pct": 30.37,
+     "average_share_pct": 67.23,
+     "trades": 3,
+     "trades_per_year": 1.2
+    },
+    "split matching B": {
+     "end_value": 37942.02,
+     "return_pct": 279.42,
+     "max_drawdown_pct": 26.6,
+     "average_share_pct": 53.43,
+     "trades": 3,
+     "trades_per_year": 1.2
+    },
+    "split matching C": {
+     "end_value": 20240.03,
+     "return_pct": 102.4,
+     "max_drawdown_pct": 16.89,
+     "average_share_pct": 26.13,
+     "trades": 3,
+     "trades_per_year": 1.2
+    }
+   },
+   "stress": {
+    "Holding": {
+     "end_value": 88080.72,
+     "return_pct": 780.81,
+     "max_drawdown_pct": 46.87,
+     "average_share_pct": 100.0,
+     "trades": 1,
+     "trades_per_year": 0.4
+    },
+    "A": {
+     "end_value": 37279.13,
+     "return_pct": 272.79,
+     "max_drawdown_pct": 26.45,
+     "average_share_pct": 52.84,
+     "trades": 3,
+     "trades_per_year": 1.2
+    },
+    "100-day average": {
+     "end_value": 38817.1,
+     "return_pct": 288.17,
+     "max_drawdown_pct": 34.7,
+     "average_share_pct": 67.23,
+     "trades": 35,
+     "trades_per_year": 13.6
+    },
+    "B": {
+     "end_value": 42410.85,
+     "return_pct": 324.11,
+     "max_drawdown_pct": 21.31,
+     "average_share_pct": 53.43,
+     "trades": 12,
+     "trades_per_year": 4.7
+    },
+    "C": {
+     "end_value": 25953.11,
+     "return_pct": 159.53,
+     "max_drawdown_pct": 15.72,
+     "average_share_pct": 26.12,
+     "trades": 234,
+     "trades_per_year": 90.9
+    },
+    "split matching 100-day average": {
+     "end_value": 49870.96,
+     "return_pct": 398.71,
+     "max_drawdown_pct": 30.51,
+     "average_share_pct": 67.23,
+     "trades": 3,
+     "trades_per_year": 1.2
+    },
+    "split matching B": {
+     "end_value": 37747.89,
+     "return_pct": 277.48,
+     "max_drawdown_pct": 26.61,
+     "average_share_pct": 53.43,
+     "trades": 3,
+     "trades_per_year": 1.2
+    },
+    "split matching C": {
+     "end_value": 20175.49,
+     "return_pct": 101.75,
+     "max_drawdown_pct": 16.91,
+     "average_share_pct": 26.12,
+     "trades": 3,
+     "trades_per_year": 1.2
+    }
+   }
+  }
+ }
+}
