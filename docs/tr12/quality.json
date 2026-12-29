@@ -1,0 +1,24 @@
+{
+ "SOLUSDT": {
+  "first": "2020-08-12",
+  "last": "2026-11-30",
+  "candles": 2302,
+  "days_without_trades": 0,
+  "longest_run": 0,
+  "days_left_out": [],
+  "problems": [],
+  "passed": true,
+  "sha256": "71b14cc984761d54056c0fe5367c20c92271699eadcca1f8c800751ff2594e7a"
+ },
+ "ETHUSDT": {
+  "first": "2019-01-01",
+  "last": "2026-11-30",
+  "candles": 2891,
+  "days_without_trades": 0,
+  "longest_run": 0,
+  "days_left_out": [],
+  "problems": [],
+  "passed": true,
+  "sha256": "5e14b2f73166e34f9834b2c5aab9018333e18fa86151261536c0fb10ab881698"
+ }
+}
