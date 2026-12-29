@@ -63,8 +63,8 @@ If a set fails the quality check: without BTC there are no answers at all; witho
 TR4's and TR5's older mark (75% of the drawdown, 80% of the end value) is shown for information. It isn't used here, because the question is what beats holding, not what comes close.
 
 ## One run
-1. After this plan is accepted: download, run the quality check, commit its result.
-2. Write the script and its tests on made-up prices, and commit them.
+1. Write the script and its tests on made-up prices, and commit them, before any price is downloaded.
+2. Download, run the quality check and commit its result. If real data forces a code change (a file format, for example), it is committed separately and named in the report.
 3. Run once on the real prices. The report names the commit that was run.
 4. If a calculation error turns up afterwards, the report says so and shows both results. No setting, date, rule or mark is changed.
 
