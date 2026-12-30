@@ -226,6 +226,13 @@ cd frontend
 npm install
 ```
 
+`frontend/.npmrc` makes npm skip package versions published in the last 7 days, because hacked releases are often caught within days. This needs **npm 11.10.0 or newer** (check with `npm -v`); older versions ignore the setting without a warning, so there is no wait. `npm ci` installs exactly what `package-lock.json` lists, so the wait matters when you add or update packages.
+
+For an urgent security fix, skip the wait for that one command, from `frontend/`:
+```bash
+npm install <package>@<version> --min-release-age=0
+```
+
 The file `frontend/.env.local` is already committed with the default:
 ```
 NEXT_PUBLIC_API_URL=http://localhost:8000
